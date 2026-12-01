@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="app-version" content="oa-prod-20261113c">
+<title>Offer Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F5F5; --surface:#FFFFFF; --ink:#2A2C35; --muted:#5F616A; --line:#E2E3E6;
+  --blue:#0071CE; --orange:#FF5300; --orange-ink:#B33A00; --tint:#FFEDE3; --btint:#E0EEF9;
+  --good:#0E7A4F; --warn:#B33A00; --accent:var(--blue); --accent-tint:var(--btint); --on-accent:#FFFFFF;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16171C; --surface:#202229; --ink:#ECEDF0; --muted:#A4A6AE; --line:#34363F;
+    --blue:#4DA3F0; --orange:#FF7A40; --orange-ink:#FF9A6B; --tint:#3A2419; --btint:#17304A;
+    --good:#4CC38A; --warn:#FF9A6B; --on-accent:#FFFFFF; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16171C; --surface:#202229; --ink:#ECEDF0; --muted:#A4A6AE; --line:#34363F;
+  --blue:#4DA3F0; --orange:#FF7A40; --orange-ink:#FF9A6B; --tint:#3A2419; --btint:#17304A;
+  --good:#4CC38A; --warn:#FF9A6B; --on-accent:#FFFFFF; color-scheme: dark;
+}
+body[data-camp="wb"]{ --accent:var(--orange); --accent-tint:var(--tint); }
+body[data-camp="wk"]{ --accent:var(--muted); --accent-tint:var(--line); }
+*,*::before,*::after{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:"Poppins", "Segoe UI", Arial, sans-serif; font-size:15px; line-height:1.5; }
+.top{ background:var(--surface); border-bottom:4px solid var(--accent); transition:border-color .3s; }
+.top-in{ max-width:1180px; margin:0 auto; padding:20px 24px 18px; display:flex; flex-wrap:wrap; gap:16px 32px; align-items:flex-end; justify-content:space-between; }
+h1{ font-size:1.45rem; font-weight:700; margin:0; letter-spacing:-.01em; }
+.sub{ color:var(--muted); font-size:.85rem; margin:2px 0 0; }
+.camps{ display:flex; gap:6px; flex-wrap:wrap; }
+.hdr-actions{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.langs{ display:inline-flex; border:1.5px solid var(--line); border-radius:999px; padding:3px; background:var(--bg); }
+.langs button{ font:inherit; font-size:.85rem; font-weight:500; border:0; background:transparent; color:var(--muted); padding:6px 14px; border-radius:999px; cursor:pointer; }
+.langs button[aria-selected="true"]{ background:var(--surface); color:var(--ink); font-weight:600; box-shadow:0 0 0 1.5px var(--accent); }
+.resetbtn{ font:inherit; font-size:.9rem; font-weight:600; border:1.5px solid var(--ink); background:var(--surface); color:var(--ink); padding:8px 16px; border-radius:999px; cursor:pointer; white-space:nowrap; }
+.resetbtn:hover{ background:var(--accent-tint); }
+.camps button{ font:inherit; font-size:.9rem; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); padding:8px 14px; border-radius:999px; cursor:pointer; text-align:left; }
+.camps.single button{ cursor:default; }
+.camps button small{ display:block; font-size:.72rem; color:var(--muted); line-height:1.2; }
+.camps button[aria-pressed="true"]{ border-color:var(--accent); background:var(--accent-tint); font-weight:600; }
+main{ max-width:1180px; margin:0 auto; padding:24px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,420px); gap:24px; align-items:start; }
+@media (max-width:900px){ main{ grid-template-columns:1fr; } }
+@media (max-width:480px){ main{ padding:16px; } .top-in{ padding:16px; } .foot{ padding:0 16px 24px !important; } .panel{ padding:16px; } }
+.panel{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px 22px; min-width:0; }
+.step + .step{ margin-top:22px; padding-top:20px; border-top:1px solid var(--line); }
+.step h2{ font-size:1rem; margin:0 0 12px; font-weight:600; display:flex; gap:10px; align-items:center; }
+.step h2 .n{ width:24px; height:24px; border-radius:50%; background:var(--accent); color:var(--on-accent); font-size:.8rem; display:inline-grid; place-items:center; flex:none; transition:background .3s; }
+.row{ display:flex; flex-wrap:wrap; gap:14px; }
+label.f{ display:flex; flex-direction:column; gap:4px; font-size:.82rem; color:var(--muted); min-width:160px; flex:1; }
+select,input[type=number]{ font:inherit; font-size:.95rem; color:var(--ink); background:var(--surface); border:1.5px solid var(--line); border-radius:8px; padding:8px 10px; width:100%; }
+select:focus-visible,input:focus-visible,button:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+.chips{ display:flex; gap:6px; flex-wrap:wrap; }
+.chips button{ font:inherit; font-size:.88rem; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); padding:7px 12px; border-radius:8px; cursor:pointer; }
+.chips button[aria-pressed="true"]{ border-color:var(--accent); background:var(--accent-tint); font-weight:600; }
+.chips button:disabled{ opacity:.45; cursor:not-allowed; text-decoration:line-through; }
+.check{ display:flex; gap:8px; align-items:center; font-size:.9rem; margin-top:10px; }
+.hint{ font-size:.8rem; color:var(--muted); margin:8px 0 0; }
+.suggest{ margin-top:12px; padding:10px 12px; border-radius:8px; background:var(--accent-tint); font-size:.88rem; }
+.suggest b{ font-weight:600; }
+.result{ position:sticky; top:16px; }
+.price{ display:flex; align-items:baseline; gap:8px; margin:4px 0 2px; flex-wrap:wrap; }
+.price strong{ font-size:2.6rem; font-weight:700; letter-spacing:-.02em; line-height:1; font-variant-numeric:tabular-nums; }
+.price span{ color:var(--muted); font-size:.9rem; }
+.lines{ width:100%; border-collapse:collapse; margin:14px 0 4px; font-size:.88rem; }
+.lines td{ padding:6px 0; border-bottom:1px solid var(--line); }
+.lines td:last-child{ text-align:right; font-variant-numeric:tabular-nums; }
+.lines tr.neg td:last-child{ color:var(--good); }
+.lines tr.sub td{ font-weight:600; border-bottom:2px solid var(--ink); }
+.lines tr.tot td{ font-weight:700; font-size:1rem; border-bottom:none; }
+.closebtn{ font:inherit; font-size:.8rem; font-weight:600; margin-left:6px; border:1.5px solid var(--accent); background:var(--surface); color:var(--ink); border-radius:8px; padding:3px 10px; cursor:pointer; }
+.cdh{ font-size:.92rem; font-weight:600; margin:14px 0 8px; }
+.reco{ border:2px solid var(--accent); border-radius:12px; padding:14px 16px; margin-bottom:16px; background:var(--accent-tint); }
+.reco h3{ margin:0 0 8px; font-size:1rem; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+.reco ul{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:6px; }
+.reco li{ font-size:.86rem; display:grid; grid-template-columns:18px minmax(0,1fr); gap:6px; align-items:start; }
+.reco li .ok{ color:var(--good); font-weight:700; } .reco li .no{ color:var(--orange-ink); font-weight:700; }
+.reco li small{ display:block; color:var(--muted); font-size:.78rem; }
+.reco .rv{ font-size:.86rem; margin:10px 0 0; }
+.reco button{ font:inherit; font-size:.85rem; font-weight:600; border:0; border-radius:8px; padding:7px 12px; background:var(--accent); color:var(--on-accent); cursor:pointer; }
+.reco button:disabled{ opacity:.55; cursor:default; }
+.badge{ display:inline-block; font-size:.8rem; font-weight:600; padding:3px 10px; border-radius:999px; background:var(--accent-tint); color:var(--ink); }
+.alerts{ list-style:none; padding:0; margin:14px 0 0; display:flex; flex-direction:column; gap:6px; }
+.alerts li{ font-size:.84rem; padding:8px 10px; border-radius:8px; background:var(--bg); border-left:3px solid var(--muted); }
+.alerts li.w{ border-left-color:var(--orange); background:var(--tint); }
+.cmp{ margin-top:18px; }
+.cmp h3,.script h3{ font-size:.92rem; margin:0 0 8px; font-weight:600; }
+.bar{ display:grid; grid-template-columns:110px 1fr 70px; gap:8px; align-items:center; font-size:.82rem; margin:6px 0; }
+.bar .track{ height:12px; background:var(--bg); border-radius:6px; overflow:hidden; }
+.bar .fill{ height:100%; border-radius:6px; transition:width .35s; }
+.bar .v{ text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
+.script{ margin-top:18px; padding:14px; border-radius:10px; background:var(--accent-tint); font-size:.9rem; }
+.script p{ margin:0; }
+.acct{ margin:10px 0 12px; padding:10px 12px; border-radius:8px; background:var(--bg); font-size:.88rem; }
+.acct strong{ font-size:1.25rem; }
+.value{ margin-top:14px; font-size:.86rem; color:var(--muted); }
+.value b{ color:var(--ink); }
+.foot{ max-width:1180px; margin:0 auto; padding:0 24px 32px; color:var(--muted); font-size:.75rem; }
+.embed body{ background:transparent; }
+.embed .langs{ display:none; }
+.embed .result{ position:static; }
+.embed .top{ border-radius:12px; border:1px solid var(--line); border-bottom:4px solid var(--accent); }
+.embed .top-in, .embed main, .embed .foot{ padding-left:0; padding-right:0; }
+.embed main{ padding-top:16px; }
+.embed .top-in{ padding-left:20px; padding-right:20px; }
+@media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
+</style>
+
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div>
+    <h1 id="ttl"></h1>
+    <p class="sub" data-en="Call prototype for Liberty Mix for Business. Internal use.">Prototipo para llamadas de Liberty Mix for Business. Uso interno.</p>
+  </div>
+  <div class="camps" id="camps" role="group" aria-label="Campaña"></div>
+  <div class="hdr-actions">
+    <div class="langs" role="tablist" aria-label="Idioma / Language">
+      <button type="button" role="tab" id="lang_es" data-lang="es" aria-selected="true">Español</button>
+      <button type="button" role="tab" id="lang_en" data-lang="en" aria-selected="false">English</button>
+    </div>
+    <button type="button" id="resetAll" class="resetbtn" data-en="↺ Reset">↺ Reiniciar</button>
+  </div>
+</div></header>
+
+<main>
+<section class="panel" aria-label="Datos de la llamada">
+  <div class="step">
+    <h2><span class="n">1</span><span data-en="Fixed service · FMC (lead offer)">Servicio fijo · FMC (oferta líder)</span></h2>
+    <div class="chips" id="fixmodes" role="group" aria-label="Servicio fijo">
+      <button type="button" data-fm="none" data-en="No fixed service">Sin servicio fijo</button>
+      <button type="button" data-fm="fmc" data-en="New customer · FMC">Cliente nuevo · FMC</button>
+      <button type="button" data-fm="up" data-en="Offer upgrade">Mejora de oferta</button>
+    </div>
+    <div class="row" style="margin-top:12px" id="fixrow1">
+      <label class="f" id="fx_upbase_w"><span data-en="Current package">Paquete actual</span><select id="fx_upbase"></select></label>
+      <label class="f" id="fx_upto_w"><span data-en="Upgrade to offer">Mejora a ofrecer</span><select id="fx_upto"></select></label>
+      <label class="f" id="fx_fo_w" style="flex:2"><span data-en="Fixed package (regular price)">Paquete fijo (precio regular)</span><select id="fx_fo"></select></label>
+      <label class="f" id="fx_rgu_w"><span data-en="Current RGUs">RGUs actuales</span><select id="fx_rgu"><option>1P</option><option selected>2P</option><option>3P</option></select></label>
+      <label class="f" id="fx_alt_w"><span data-en="3P option">Opción en 3P</span><select id="fx_alt"><option value="-1" data-en="Suggested from table">Sugerida de la tabla</option><option value="0" data-en="Alternative: 3P ESP 500M · $76.49">Alternativa: 3P ESP 500M · $76.49</option><option value="1" data-en="Alternative: 3P ESP 1G · $81.49">Alternativa: 3P ESP 1G · $81.49</option></select></label>
+      <label class="check" id="fx_new_w" style="flex-basis:100%"><input type="checkbox" id="fx_new" checked> <span data-en="2 free months of fixed service when joining FMC (new or existing fixed customers who activate and keep mobile lines)">2 meses del fijo gratis al acogerse a FMC (clientes nuevos o existentes en fijo que activan y mantienen líneas móviles)</span></label>
+      <label class="f" id="fx_paid_w"><span data-en="What they pay today for fixed">Lo que paga hoy en el fijo</span><input type="number" id="fx_paid" min="0" step="0.01" placeholder="Opcional" data-en-ph="Optional"></label>
+    </div>
+    <div class="row" style="margin-top:12px" id="fixrow2">
+      <label class="f">T-Mobile: Business Internet<input type="number" id="fx_tmo" min="0" step="0.01" value="35"></label>
+      <label class="f" style="flex:2"><span data-en="Claro Empresas: fixed offer">Claro Empresas: oferta de fijo</span>
+        <select id="fx_claro_of">
+          <option value="c7999" data-en="2Play fiber $79.99 · 1,000/1,000 for 6 months, then 300/300 (includes Seguridad Negocios)">2Play fibra $79.99 · 1,000/1,000 por 6 meses, luego 300/300 (incluye Seguridad Negocios)</option>
+          <option value="c7999k" data-en="2Play fiber $79.99 for 6 months and $174.99 to keep 1,000 Mbps">2Play fibra $79.99 por 6 meses y $174.99 para mantener 1,000 megas</option>
+          <option value="cfull55" data-en="Claro Full convergent $55 · 1,000/1,000 + 2 Mesh with mobile (validate for SMB)">Claro Full convergente $55 · 1,000/1,000 + 2 Mesh con móvil (validar en PYMES)</option>
+          <option value="man" data-en="Other price (manual)">Otro precio (manual)</option>
+        </select></label>
+      <label class="f" id="fx_claro_w"><span data-en="Claro: manual fixed price">Claro: precio manual del fijo</span><input type="number" id="fx_claro" min="0" step="0.01" placeholder="Precio que le cotizan" data-en-ph="Price they were quoted"></label>
+    </div>
+    <label class="check" id="fx_cl_w"><input type="checkbox" id="fx_clport" checked> <span data-en="Claro: fixed porting bonus ($150 convergent / $50), penalty refund (up to $200) and free installation on 24 months ($120)">Claro: bono de portabilidad del fijo ($150 convergente / $50), reembolso de penalidad (hasta $200) e instalación gratis a 24 meses ($120)</span></label>
+    <label class="check" id="fx_tm_w"><input type="checkbox" id="fx_tmcard"> <span data-en="T-Mobile: $300 card with Business Internet (2025 offer)">T-Mobile: tarjeta de $300 con Business Internet (oferta de 2025)</span></label>
+    <p class="hint" id="fixhint"></p>
+  </div>
+
+  <div class="step">
+    <h2><span class="n">2</span><span data-en="Customer situation">Situación del cliente</span></h2>
+    <div class="row">
+      <label class="f"><span data-en="Competitor">Competidor</span>
+        <select id="comp"><option value="T-Mobile">T-Mobile</option><option value="Claro">Claro</option><option value="Otro" data-en="Other">Otro</option></select></label>
+      <label class="f"><span data-en="Competitor plan">Plan del competidor</span>
+        <select id="cplan"></select></label>
+      <label class="f"><span data-en="Main reason">Motivo principal</span>
+        <select id="motivo">
+          <option value="precio" data-en="Finds it expensive">Le parece caro</option>
+          <option value="oferta" selected data-en="Has a competitor offer">Tiene una oferta del competidor</option>
+          <option value="senal" data-en="Signal issues at peak hours">Problemas de señal en horas pico</option>
+        </select></label>
+    </div>
+    <label class="check"><input type="checkbox" id="altovalor"> <span data-en="High-value account (4+ lines, Ultra, or uses Fleet, Encore or Mobility Controls)">Cuenta de alto valor (4+ líneas, Ultra o usa Fleet, Encore o Mobility Controls)</span></label>
+  </div>
+
+  <div class="step">
+    <h2><span class="n">3</span><span data-en="Plan and lines">Plan y líneas</span></h2>
+    <div class="chips" id="plans" role="group" aria-label="Plan"></div>
+    <div class="row" style="margin-top:12px">
+      <label class="f" style="max-width:180px"><span data-en="Number of lines">Cantidad de líneas</span>
+        <input type="number" id="lineas" min="1" max="29" value="4"></label>
+      <label class="f" style="max-width:180px"><span data-en="New devices">Equipos nuevos</span>
+        <input type="number" id="equipos" min="0" max="29" value="4"></label>
+      <label class="f" id="portwrap"><span data-en="Bringing their number from another carrier?">¿Trae su número de otra compañía?</span>
+        <select id="port"><option value="si" data-en="Yes, porting their number">Sí, porta su número</option><option value="no" data-en="No, new number">No, número nuevo</option></select></label>
+    </div>
+    <p class="hint" id="planhint"></p>
+    <p class="hint" id="lineshint"></p>
+  </div>
+
+  <div class="step">
+    <h2><span class="n">4</span><span data-en="Per-line discount">Descuento por línea</span></h2>
+    <div class="row">
+      <label class="f"><span data-en="Amount">Monto</span>
+        <select id="monto"><option value="0" data-en="No discount">Sin descuento</option><option value="5">$5</option><option value="10">$10</option></select></label>
+      <label class="f"><span data-en="Duration">Duración</span>
+        <select id="meses"><option value="1" data-en="1 month">1 mes</option><option value="3" data-en="3 months">3 meses</option><option value="6" data-en="6 months">6 meses</option></select></label>
+    </div>
+    <div class="suggest" id="suggest"></div>
+    <label class="check" id="lbpwrap"><input type="checkbox" id="lbp"> <span data-en="Add Liberty Business Priority (+$5 per line per month)">Agregar Liberty Business Priority (+$5 por línea al mes)</span></label>
+  </div>
+
+  <div class="step">
+    <h2><span class="n">5</span><span data-en="Device">Equipo</span></h2>
+    <div class="row">
+      <label class="f" style="flex:2"><span data-en="Device and offer">Equipo y oferta</span>
+        <select id="equipo"></select></label>
+      <label class="f" id="tivwrap"><span data-en="Trade-in value">Valor del trade-in</span>
+        <select id="tiv"></select></label>
+      <label class="f" id="plazowrap"><span data-en="Term">Plazo</span>
+        <select id="plazo"><option>12</option><option>18</option><option>24</option><option selected>36</option></select></label>
+    </div>
+    <p class="hint" id="equipohint"></p>
+  </div>
+
+  <div class="step">
+    <h2><span class="n">6</span><span data-en="Competitor offer">Oferta de la competencia</span></h2>
+    <div class="row">
+      <label class="f" style="flex:2"><span data-en="Porting or account credit">Crédito de portabilidad o cuenta</span>
+        <select id="coferta"></select></label>
+      <label class="f" style="flex:2" id="ctmodevwrap"><span data-en="T-Mobile device offer on port-in">Oferta de equipo de T-Mobile al portar</span>
+        <select id="ctmodev">
+          <option value="none" data-en="None">Ninguna</option>
+          <option value="pm18" data-en="iPhone 18 Pro Max on us: $1,200 + $200 porting (trade-in)">iPhone 18 Pro Max por la casa: $1,200 + $200 de portabilidad (trade-in)</option>
+          <option value="duoti" data-en="iPhone Duo or 18 Pro: up to $1,400 when switching (trade-in)">iPhone Duo o 18 Pro: hasta $1,400 al cambiarse (trade-in)</option>
+          <option value="duono" data-en="iPhone Duo or 18 Pro: up to $1,100 when switching (no trade-in)">iPhone Duo o 18 Pro: hasta $1,100 al cambiarse (sin trade-in)</option>
+          <option value="z8" data-en="Galaxy Z8: up to $1,300 when switching (trade-in)">Galaxy Z8: hasta $1,300 al cambiarse (trade-in)</option>
+        </select></label>
+    </div>
+    <ul class="alerts" id="tmolist" style="margin-top:12px"></ul>
+    <div class="row" id="cmanual" style="margin-top:12px">
+      <label class="f"><span data-en="One-time credit per line">Crédito único por línea</span>
+        <input type="number" id="cunico" min="0" step="1" value="0"></label>
+      <label class="f"><span data-en="Monthly discount per line">Descuento mensual por línea</span>
+        <input type="number" id="cdesc" min="0" step="1" value="0"></label>
+      <label class="f"><span data-en="Discount months">Meses de descuento</span>
+        <input type="number" id="cmeses" min="0" max="36" step="1" value="0"></label>
+      <label class="f"><span data-en="Device credit per line">Crédito de equipo por línea</span>
+        <input type="number" id="cequipo" min="0" step="1" value="0"></label>
+    </div>
+    <p class="hint" id="cofhint"></p>
+  </div>
+
+  <div class="step">
+    <h2><span class="n">7</span><span data-en="Connected devices (optional)">Connected devices (opcional)</span></h2>
+    <label class="check"><input type="checkbox" id="cd_on"> <span data-en="Customer is interested in connected devices: tablets, data devices or fleet tracking">El cliente se interesa en connected devices: tabletas, data devices o rastreo de flotas</span></label>
+    <div id="cd_box" style="display:none">
+      <h3 class="cdh" data-en="Tablets · Liberty Business Unlimited Tablet ($20 per line)">Tabletas · Liberty Business Unlimited Tablet ($20 por línea)</h3>
+      <div class="row">
+        <label class="f" style="max-width:150px"><span data-en="Tablet lines">Líneas de tableta</span><input type="number" id="cd_tab_n" min="0" max="29" value="0"></label>
+        <label class="f" style="flex:2"><span data-en="Tablet">Tableta</span><select id="cd_tab_dev"></select></label>
+      </div>
+      <p class="hint" data-en="Unlimited data with 20 GB of Data Premium (QCI-8), then no priority. Tiered Tablet Offer: new 36-month activations only; expires Mar 31, 2027.">Datos ilimitados con 20 GB de Data Premium (QCI-8), luego sin prioridad. Tiered Tablet Offer: solo activaciones nuevas a 36 meses; vence el 31-mar-2027.</p>
+      <h3 class="cdh" data-en="Data devices · MiFi, USB modems, mobile routers, connected laptops">Data devices · MiFi, módems USB, routers móviles, laptops conectadas</h3>
+      <div class="row">
+        <label class="f" style="flex:2">Plan<select id="cd_data_plan">
+          <option value="wfh">Work From Home · $45 · 60 GB Data Premium</option>
+          <option value="otg">On The Go · $65 · 15 GB Business Priority + 100 GB Data Premium</option>
+          <option value="otgp">On The Go Plus · $75 · 30 GB Business Priority + 125 GB Data Premium</option>
+          <option value="otgu">On The Go Ultimate · $95 · 50 GB Business Priority + 175 GB Data Premium</option>
+        </select></label>
+        <label class="f" style="max-width:150px"><span data-en="Lines">Líneas</span><input type="number" id="cd_data_n" min="0" max="29" value="0"></label>
+        <label class="f" style="flex:2"><span data-en="Device">Equipo</span><select id="cd_data_dev"></select></label>
+      </div>
+      <p class="hint" data-en="All with unlimited data; after the cap, no priority. On The Go includes a $15 discount for AutoPay and paperless billing.">Todos con datos ilimitados; al agotar la cuota, sin prioridad. On The Go incluye $15 de descuento por AutoPay y factura sin papel.</p>
+      <h3 class="cdh" data-en="Fleet Management · powered by Geotab (per vehicle)">Fleet Management · powered by Geotab (por vehículo)</h3>
+      <div class="row">
+        <label class="f" style="flex:2">Plan<select id="cd_fl_plan">
+          <option value="base">Fleet Management Base · $17</option>
+          <option value="pro">Fleet Management Pro · $21</option>
+          <option value="plus">Fleet Management Pro Plus · $27</option>
+        </select></label>
+        <label class="f" style="max-width:150px"><span data-en="Vehicles">Vehículos</span><input type="number" id="cd_fl_n" min="0" value="0"></label>
+        <label class="f"><span data-en="Geotab GO9 device ($75)">Equipo Geotab GO9 ($75)</span><select id="cd_fl_term"><option>12</option><option>18</option><option>24</option><option selected>36</option></select></label>
+      </div>
+      <p class="hint" id="cd_fl_feat"></p>
+    </div>
+  </div>
+
+</section>
+
+<aside class="panel result" aria-live="polite" aria-label="Oferta calculada">
+  <div class="reco" id="reco"></div>
+  <span class="badge" id="nivel"></span>
+  <div class="price"><strong id="total">$0.00</strong><span id="totalcap"></span></div>
+  <p class="hint" id="perline" style="margin:0"></p>
+  <table class="lines" id="desglose"></table>
+  <div class="acct" id="acct"></div>
+  <div><span class="badge" id="aprob"></span></div>
+  <ul class="alerts" id="alerts"></ul>
+  <div class="cmp" id="cmp"></div>
+  <div class="cmp" id="cmp36"></div>
+  <div class="cmp" id="cmpfix"></div>
+  <div class="script"><h3 data-en="What to tell them">Qué decirle</h3><p id="guion"></p></div>
+  <p class="value" id="valor"></p>
+</aside>
+</main>
+<p class="foot" id="foot"></p>
+
+<script>
+const MODE="all";
+const Q=new URLSearchParams(location.search), EMBED=Q.get("embed")==="1";
+const TOOL=EMBED ? (Q.get("tool")||"") : "";
+const CAMPS = MODE==="ret" ? ["ret"] : MODE==="all" ? ["wb","wk"] : ["wb","wk"];
+const DEFAULT_CAMP = MODE==="all" ? "wb" : CAMPS[0];
+let lang="es";
+if(EMBED){ lang = Q.get("lang")==="en" ? "en" : "es"; document.documentElement.setAttribute("data-theme","light"); document.documentElement.classList.add("embed"); }
+else { try{ const s=localStorage.getItem("offerAssistLang"); if(s==="en"||s==="es") lang=s; }catch(e){} }
+const t=(es,en)=>lang==="en"?en:es;
+const L=a=>lang==="en"?a[1]:a[0];
+const mesW=n=>n===1?t("mes","month"):t("meses","months");
+const linW=n=>n===1?t("línea","line"):t("líneas","lines");
+
+const CN={ret:["Retención","Retention"],wk:["Winback","Winback"],wb:["Venta nueva","New Sale"]};
+const CSUB={ret:["Cliente activo","Active customer"],wk:["Canceló hace 1 a 59 días","Canceled 1–59 days ago"],wb:["Cliente nuevo o que regresa (60+ días)","New or returning customer (60+ days)"]};
+const TITLES={all:[["Asistente de ofertas","Offer Assistant"],["Asistente de ofertas","Offer Assistant"]],ret:[["Asistente de ofertas · Retención","Offer Assistant · Retention"],["Ofertas de Retención","Retention Offers"]],
+  wbwk:[["Asistente de ofertas · Welcome Back y Winback","Offer Assistant · Welcome Back & Winback"],["Ofertas Welcome Back y Winback","Welcome Back & Winback Offers"]]};
+const FOOT={
+  ret:["Prototipo con datos de octubre 2026: precios Liberty con descuento APB de $7; T-Mobile con −$5 de AutoPay; Claro según archivo competitivo interno, con cargos de recobro de $4.50 por línea. La Valued Customer Device Offer es exclusiva del Call Center desde el 19 de noviembre de 2026. Confirma precios y créditos en el sistema antes de cotizar.",
+       "Prototype with October 2026 data: Liberty prices include the $7 APB discount; T-Mobile includes −$5 AutoPay; Claro per the internal competitive file, with $4.50 per-line recovery fees. The Valued Customer Device Offer is exclusive to the Call Center starting November 19, 2026. Confirm prices and credits in the system before quoting."],
+  wbwk:["Prototipo con datos de octubre 2026: precios Liberty con descuento APB de $7; T-Mobile con −$5 de AutoPay; Claro según archivo competitivo interno, con cargos de recobro de $4.50 por línea. Confirma precios y créditos en el sistema antes de cotizar.",
+        "Prototype with October 2026 data: Liberty prices include the $7 APB discount; T-Mobile includes −$5 AutoPay; Claro per the internal competitive file, with $4.50 per-line recovery fees. Confirm prices and credits in the system before quoting."]};
+
+const PRICES={ess:[58,48,36.33,30.5,28,28],enh:[78,65.5,48,45.5,41,38],ult:[93,78,58,53,48,46],sim:[40,30,25,20,20,20]};
+const PLAN={ess:"Mix Essentials",enh:"Mix Enhanced",ult:"Mix Ultra",sim:"SIMple"};
+const HOT={ess:"200 GB",enh:"400 GB",ult:"500 GB",sim:"30 GB"};
+const PORT={ess:[175,2],enh:[300,3],ult:[500,3]};
+const FEE={lib:1.5,tmo:5.49,claro:4.5};
+const TMO={ess:["CoreMobile",[60,45,30,27,24,21],"5 GB"],enh:["ProMobile",[80,70,47,42,38,34],"200 GB"],ult:["SuperMobile",[95,80,54,49,46,42],"300 GB"],sim:["CoreMobile",[60,45,30,27,24,21],"5 GB"],lsel:["TMO Legacy Select",[60,45,30,27,24,21,22,22,23,23,23,23],"5 GB"],ladv:["TMO Legacy Advanced",[70,60,40,35,32,25,26,27,27,27,28,28],"50 GB"],lult:["TMO Legacy Ultimate",[85,70,47,43,40,34,35,35,36,36,37,37],"100 GB"],ledg:["TMO Legacy Edge",[90,75,62,55,51,45,45,45,45,45,45,45],"200 GB"]};
+const CLARO={ess:["Tier 1 (Business Red Plus)",35,"60 GB"],enh:["Tier 2 (Business Red Extreme)",40,"100 GB"],ult:["Tier 3 (Business Red Supreme)",50,"ilimitado"],sim:["Tier 1 (Business Red Plus)",35,"60 GB"]};
+const hs=h=>h==="ilimitado"?t("ilimitado","unlimited"):h;
+const MIX=["ess","enh","ult"], EU=["enh","ult"], U=["ult"];
+const TI={
+  ip16:{l:["$35–$129","$130–$229","$230+"],c:{ess:[550,830,1000],enh:[550,1030,1200],ult:[550,1200,1200]}},
+  ip18:{l:["Menos de $75","$75–$149.99","$150–$194.99","$195–$299.99","$300+"],c:{enh:[0,350,600,830,930],ult:[0,350,600,830,1199.99]}},
+  duo:{l:["Menos de $75","$75–$149.99","$150–$194.99","$195–$299.99","$300+"],c:{ult:[0,350,600,830,1199.99]}},
+  flip8:{l:["$130–$194","$195–$279","$280 o más"],c:{enh:[350,830,1199.99],ult:[350,830,1199.99]}},
+  fold8:{l:["$130–$194","$195–$279","$280 o más"],c:{ult:[350,830,1899.99]}},
+  fold8u:{l:["$35–$129","$130–$279","$280–$1,100"],c:{ult:[350,830,1100]}},
+};
+const tl=s=>lang==="en"?s.replace("Menos de","Under").replace(" o más"," or more"):s;
+const G={byod:["Sin equipo","No device"],free:["Equipo gratis sin trade-in (36 meses)","Free device, no trade-in (36 months)"],disc:["Equipo con descuento sin trade-in (36 meses)","Discounted device, no trade-in (36 months)"],trade:["Con trade-in (36 meses)","With trade-in (36 months)"],vc:["Valued Customer · solo Call Center (24 meses)","Valued Customer · Call Center only (24 months)"],reg:["SIMple · precio regular (plazo a elegir)","SIMple · regular price (choose term)"]};
+const dn=d=>lang==="en"?d.n.replace("(solo Ultra)","(Ultra only)").replace("Equipo propio","Own device"):d.n;
+const DEV=[
+ {g:"byod",n:"Equipo propio (BYOD)",p:0,c:0,t:0,pl:"all",cp:["ret","wk","wb"],ty:"byod"},
+ {g:"free",n:"iPhone 16e 128GB",p:599.99,c:599.99,t:36,pl:MIX,cp:["ret","wb"],ty:"promo"},
+ {g:"free",n:"iPhone 17e 256GB",p:599.99,c:599.99,t:36,pl:MIX,cp:["ret","wb"],ty:"promo"},
+ {g:"free",n:"Galaxy S26 FE 128GB",p:699.99,c:699.99,t:36,pl:MIX,cp:["ret","wb"],ty:"promo"},
+ {g:"free",n:"Galaxy S25 FE 128GB",p:599.99,c:599.99,t:36,pl:MIX,cp:["ret","wb"],ty:"promo"},
+ {g:"free",n:"Galaxy S25+ 256GB",p:999.99,c:999.99,t:36,pl:MIX,cp:["ret","wb"],ty:"promo"},
+ {g:"free",n:"Galaxy A54 128GB",p:449.99,c:449.99,t:36,pl:MIX,cp:["ret","wb"],ty:"promo"},
+ {g:"free",n:"Galaxy A16 128GB",p:199.99,c:199.99,t:36,pl:MIX,cp:["ret","wb"],ty:"promo"},
+ {g:"free",n:"Moto G 2025 128GB",p:149.99,c:149.99,t:36,pl:MIX,cp:["ret","wb"],ty:"promo"},
+ {g:"free",n:"iPhone 16 128GB (solo Ultra)",p:829.99,c:829.99,t:36,pl:U,cp:["ret","wb"],ty:"promo"},
+ {g:"free",n:"Galaxy S25 Ultra 256GB (solo Ultra)",p:1299.99,c:1299.99,t:36,pl:U,cp:["ret","wb"],ty:"promo"},
+ {g:"disc",n:"Galaxy S25 128GB",p:829.99,c:799.99,t:36,pl:MIX,cp:["ret","wb"],ty:"promo"},
+ {g:"disc",n:"Galaxy A36 128GB",p:399.99,c:231.99,t:36,pl:MIX,cp:["ret","wb"],ty:"promo"},
+ {g:"disc",n:"Galaxy A26 128GB",p:299.99,c:179.99,t:36,pl:MIX,cp:["ret","wb"],ty:"promo"},
+ {g:"disc",n:"Galaxy S24+",p:475,c:{ess:295,enh:475,ult:475},t:36,pl:MIX,cp:["ret","wb"],ty:"promo"},
+ {g:"disc",n:"Galaxy S24 Ultra",p:500,c:{ess:284,enh:500,ult:500},t:36,pl:MIX,cp:["ret","wb"],ty:"promo"},
+ {g:"trade",n:"iPhone 16 128GB",p:829.99,c:0,t:36,pl:MIX,cp:["ret","wb"],ty:"trade",ti:"ip16"},
+ {g:"trade",n:"iPhone 16 Plus 128GB",p:929.99,c:0,t:36,pl:MIX,cp:["ret","wb"],ty:"trade",ti:"ip16"},
+ {g:"trade",n:"iPhone 18 Pro 256GB",p:1199.99,c:0,t:36,pl:EU,cp:["ret","wb"],ty:"trade",ti:"ip18"},
+ {g:"trade",n:"iPhone 18 Pro 512GB",p:1399.99,c:0,t:36,pl:EU,cp:["ret","wb"],ty:"trade",ti:"ip18"},
+ {g:"trade",n:"iPhone 18 Pro Max 256GB",p:1299.99,c:0,t:36,pl:EU,cp:["ret","wb"],ty:"trade",ti:"ip18"},
+ {g:"trade",n:"iPhone 18 Pro Max 512GB",p:1499.99,c:0,t:36,pl:EU,cp:["ret","wb"],ty:"trade",ti:"ip18"},
+ {g:"trade",n:"iPhone 18 Pro Max 1TB",p:1899.99,c:0,t:36,pl:EU,cp:["ret","wb"],ty:"trade",ti:"ip18"},
+ {g:"trade",n:"iPhone Duo 256GB (solo Ultra)",p:1999.99,c:0,t:36,pl:U,cp:["ret","wb"],ty:"trade",ti:"duo"},
+ {g:"trade",n:"Galaxy Z Flip8",p:1199.99,c:0,t:36,pl:EU,cp:["ret","wb"],ty:"trade",ti:"flip8"},
+ {g:"trade",n:"Galaxy Z Fold8 (solo Ultra)",p:1899.99,c:0,t:36,pl:U,cp:["ret","wb"],ty:"trade",ti:"fold8"},
+ {g:"trade",n:"Galaxy Z Fold8 Ultra (solo Ultra)",p:2099.99,c:0,t:36,pl:U,cp:["ret","wb"],ty:"trade",ti:"fold8u"},
+ ...[["Galaxy A16 128GB",199.99,199.99],["Galaxy A17 128GB",199.99,199.99],["Moto G 2026 128GB",199.99,199.99],["Galaxy A26 128GB",299.99,251.99],
+     ["Galaxy A36 128GB",399.99,399.99],["Galaxy A37 128GB",449.99,449.99],["Galaxy A54 5G 128GB",449.99,402],["Galaxy S25 FE 128GB",599.99,479.99],
+     ["Galaxy S26 FE 128GB",599.99,479.99],["iPhone 15 128GB CPO",539.99,539.99],["iPhone 16 128GB CPO",639.99,519.99],["iPhone 16e 128GB",599.99,599.99],
+     ["iPhone 16 128GB",829.99,590],["iPhone 17e 256GB",699.99,555.99],["iPhone 17 256GB CPO",799.99,559.99],["iPhone 17 256GB",929.99,570]]
+   .map(([n,p,c])=>({g:"vc",n,p,c,t:24,pl:MIX,cp:["ret"],ty:"vc"})),
+ ...[["Galaxy S24+",475],["Galaxy S24 Ultra",500],["iPhone 15 128GB CPO",539.99],["iPhone 16 128GB CPO",639.99],["iPhone 17 256GB CPO",799.99]]
+   .map(([n,p])=>({g:"reg",n,p,c:0,t:"pick",pl:["sim"],cp:["wb"],ty:"reg"})),
+];
+const CD_TAB=[[["Tableta propia (BYOD)","Own tablet (BYOD)"],0,0],["iPad A16 128GB",9.72,250],["iPad Air 11 M3 128GB",16.67,150],["iPad Air 11 M2 128GB",13.89,250],["iPad Air 13 M2 256GB",22.22,250],["iPad Air 13 M3 256GB",25.00,150],["iPad Pro 13 M4 256GB",33.33,300],["Galaxy Tab S10 FE 128GB",7.64,275],["TCL Tab 10 64GB",0,180]];
+const tabName=x=>Array.isArray(x[0])?L(x[0]):x[0];
+const CD_DATA={wfh:["Work From Home",45],otg:["On The Go",65],otgp:["On The Go Plus",75],otgu:["On The Go Ultimate",95]};
+const CD_DDEV=[[["Equipo propio","Own device"],0,0,"all"],[["TCL LINKZONE MW45AF (gratis, crédito $39.99)","TCL LINKZONE MW45AF (free, $39.99 credit)"],0,39.99,"all"],[["Moxee Mobile Hotspot (gratis, crédito $70)","Moxee Mobile Hotspot (free, $70 credit)"],0,70,"wfh"]];
+const CD_FL={base:["Fleet Management Base",17,["GPS (fecha, hora, ubicación y velocidad), VIN, identificación del conductor, IOX básico y detección de frenazos bruscos.","GPS (date, time, location and speed), VIN, driver ID, basic IOX and harsh-braking detection."]],
+ pro:["Fleet Management Pro",21,["Todo lo de Base más datos del motor (combustible, fallas, cinturón, mediciones, acelerómetro), datos de seguridad y soporte para vehículos eléctricos.","Everything in Base plus engine data (fuel, faults, seatbelt, measurements, accelerometer), safety data and EV support."]],
+ plus:["Fleet Management Pro Plus",27,["Todo lo de Pro más rastreo activo en tiempo real (flotas de emergencia, taxis, transporte de valores), GO Talk, todos los IOX (Bluetooth, Mobileye y otros), servicios de soporte (si el 95% de la flota está en Pro Plus) y garantía de por vida.","Everything in Pro plus active real-time tracking (emergency fleets, taxis, cash transport), GO Talk, all IOX (Bluetooth, Mobileye and others), support services (if 95% of the fleet is on Pro Plus) and lifetime warranty."]]};
+const GO9=75;
+function cdRender(){
+  const on=$("cd_on").checked; $("cd_box").style.display=on?"":"none";
+  const tp=$("cd_tab_dev").value;
+  $("cd_tab_dev").innerHTML=CD_TAB.map((x,i)=>`<option value="${i}">${tabName(x)}${i?(x[1]?` · ${money(x[1])}${t("/mes","/mo")} (${t("crédito","credit")} ${money(x[2])})`:` · ${t("gratis","free")} (${t("crédito","credit")} ${money(x[2])})`):""}</option>`).join("");
+  if(tp!=="") $("cd_tab_dev").value=tp;
+  const dp=$("cd_data_plan").value, prev=$("cd_data_dev").value;
+  $("cd_data_dev").innerHTML=CD_DDEV.map((d,i)=>(d[3]==="all"||d[3]===dp)?`<option value="${i}">${L(d[0])}</option>`:"").join("");
+  if([...$("cd_data_dev").options].some(o=>o.value===prev)) $("cd_data_dev").value=prev;
+  $("cd_fl_feat").textContent=L(CD_FL[$("cd_fl_plan").value][2])+t(" Escalable de 1 a 200,000 vehículos."," Scales from 1 to 200,000 vehicles.");
+}
+function cdCalc(){
+  const r={rows:[],total:0,lines:0}; if(!$("cd_on").checked) return r;
+  const tn=Math.max(0,parseInt($("cd_tab_n").value,10)||0), td=CD_TAB[+$("cd_tab_dev").value||0];
+  if(tn){ r.rows.push([`Unlimited Tablet: ${tn} × $20.00`,20*tn]); if(td[1]) r.rows.push([`${tabName(td)} ${t("(36 meses, después del crédito)","(36 months, after credit)")}: ${tn} × ${money(td[1])}`,td[1]*tn]); r.total+=(20+td[1])*tn; r.lines+=tn; }
+  const dnn=Math.max(0,parseInt($("cd_data_n").value,10)||0), dp=CD_DATA[$("cd_data_plan").value];
+  if(dnn){ r.rows.push([`${dp[0]}: ${dnn} × ${money(dp[1])}`,dp[1]*dnn]); r.total+=dp[1]*dnn; r.lines+=dnn; }
+  const fn=Math.max(0,parseInt($("cd_fl_n").value,10)||0), fp=CD_FL[$("cd_fl_plan").value], ft=+$("cd_fl_term").value;
+  if(fn){ r.rows.push([`${fp[0]}: ${fn} × ${money(fp[1])}`,fp[1]*fn]); r.rows.push([`Geotab GO9 ${t("a","on")} ${ft} ${t("meses","months")}: ${fn} × ${money(GO9/ft)}`,GO9/ft*fn]); r.total+=(fp[1]+GO9/ft)*fn; }
+  return r;
+}
+const FMC_PRICE=54.99, REG_500=67.99, REG_1G=84.99;
+const FX_UP=[
+ ["1P-100M",39.99,"1P-1G",59.99,["Entry: incrementar velocidad y ARPU","Entry: increase speed and ARPU"]],
+ ["1P-100M",39.99,"2P-1G + Voz · FMC",54.99,["Cross-Sell: añadir segundo RGU con FMC","Cross-Sell: add a second RGU with FMC"]],
+ ["1P-1G",59.99,"2P-1G + VoIP",64.99,["Cross-Sell: añadir VoIP con barrera de precio mínima","Cross-Sell: add VoIP with a minimal price barrier"]],
+ ["HSD 500/30",null,"HSD 1G/30","+17",["Speed Upsell: monetizar necesidad de velocidad","Speed Upsell: monetize the need for speed"]],
+ ["HSD 500/30",null,"2P 500M + VoIP",67.99,["Bundle Upsell: convertir Single Play a Double Play","Bundle Upsell: convert Single Play to Double Play"]],
+ ["HSD 1G/30",null,"2P 1G + VoIP",84.99,["Bundle Upsell: incrementar RGUs manteniendo velocidad","Bundle Upsell: add RGUs while keeping speed"]],
+ ["2P 500M + VoIP",67.99,"3P ESP 500M",76.49,["Value Upsell: tercer RGU con bajo incremento","Value Upsell: third RGU with a small increase"]],
+ ["2P 1G + VoIP",84.99,"3P ESP 1G",81.49,["Value Upsell: facilitar migración a Triple Play","Value Upsell: ease the move to Triple Play"]],
+ ["3P ESP 500M",76.49,"3P ESP 1G",81.49,["Premium Upsell: duplicar velocidad con incremento mínimo","Premium Upsell: double the speed with a minimal increase"]],
+ ["3P ESP 500M",76.49,"3P Ultimate 500M",99.99,["Premium Upsell: migrar clientes de mayor valor","Premium Upsell: move higher-value customers up"]],
+ ["3P ESP 1G",81.49,"3P Ultimate 1G",109.99,["Premium Upsell: maximizar ARPU","Premium Upsell: maximize ARPU"]],
+ ["3P Ultimate 500M",99.99,"3P Ultimate 1G",109.99,["Retención Premium: revenue en clientes de alto valor","Premium Retention: revenue from high-value customers"]]];
+const FX_RET=[["1P",49.99,"1P-100M",39.99],["1P",69.99,"1P-1G",59.99],["1P",1e9,"1P-1G",59.99],
+ ["2P",49.99,"2P-300M Voice",47.99],["2P",59.99,"2P-1G + Voz · FMC",54.99],["2P",1e9,"2P-1G Voice",64.99],
+ ["3P",89.99,"3P-500M Ultimate",99.99],["3P",1e9,"3P-1G Ultimate",109.99]];
+const FX_ALT=[["3P ESP 500M",76.49],["3P ESP 1G",81.49]];
+const pn=s=>lang==="en"?s.replace("Voz","Voice").replace("(alternativa)","(alternative)"):s;
+const C36K=((79.99*6+174.99*30)/36).toFixed(2);
+const CLARO_FIX={
+ c7999:{p1:79.99, p36:79.99, sp:["1,000/1,000 por 6 meses; luego 300/300 (600 si tiene móvil Claro)","1,000/1,000 for 6 months; then 300/300 (600 with Claro mobile)"], note:["Claro: el 1,000 megas dura 6 meses y baja a 300/300 al mismo precio. Contrato de 24 meses, penalidad de $260 prorrateada y $100 si no devuelve el módem.","Claro: 1,000 Mbps lasts 6 months, then drops to 300/300 at the same price. 24-month contract, $260 prorated penalty and $100 if the modem isn't returned."]},
+ c7999k:{p1:79.99, p36:(79.99*6+174.99*30)/36, sp:["1,000/1,000 (paga $174.99 desde el mes 7)","1,000/1,000 (pays $174.99 from month 7)"], note:["Para mantener 1,000 megas, Claro cobra $174.99 desde el mes 7; el costo promedio en 36 meses sube a $"+C36K+".","To keep 1,000 Mbps, Claro charges $174.99 from month 7; the 36-month average cost rises to $"+C36K+"."]},
+ cfull55:{p1:55, p36:55, sp:["1,000/1,000 simétrico (Claro Full con móvil)","1,000/1,000 symmetric (Claro Full with mobile)"], note:["Oferta Claro Full anunciada en sept. 2026 para hogares; validar si Claro Empresas la ofrece a PYMES.","Claro Full offer announced Sept. 2026 for homes; validate whether Claro Empresas offers it to SMBs."]}};
+let discTouched=false, fxMode=null, LIBCALC=null, COMPCALC=null, FIXCOMP=null;
+const $=id=>document.getElementById(id);
+const money=v=>(v<0?"−":"")+"$"+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+let camp=DEFAULT_CAMP, plan="enh";
+
+const planOK=p=>p!=="sim"||camp==="wb";
+const devOK=d=>d.cp.includes(camp)&&(d.pl==="all"||d.pl.includes(plan));
+const creditOf=(d,tivIdx)=>{
+  if(d.ty==="trade"){ const tt=TI[d.ti]; const arr=tt.c[plan]; const v=arr? arr[Math.min(tivIdx,arr.length-1)]||0:0; return Math.min(v,d.p); }
+  const c= typeof d.c==="object"? (d.c[plan]||0): d.c; return Math.min(c,d.p);
+};
+function applyStatic(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-en]").forEach(el=>{ if(el.dataset.es===undefined) el.dataset.es=el.innerHTML; el.innerHTML = lang==="en"? el.dataset.en : el.dataset.es; });
+  document.querySelectorAll("[data-en-ph]").forEach(el=>{ if(el.dataset.esPh===undefined) el.dataset.esPh=el.placeholder; el.placeholder = lang==="en"? el.dataset.enPh : el.dataset.esPh; });
+  const T=TITLES[MODE==="wbwk"?"wbwk":MODE];
+  $("ttl").textContent=L(T[0]); document.title=L(T[1]);
+  $("foot").textContent=L(FOOT[CAMPS.includes("ret")?"ret":"wbwk"]);
+  $("resetAll").title=t("Volver a los valores iniciales","Return to the starting values");
+  document.querySelectorAll(".langs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.lang===lang)));
+  toolLabels();
+}
+function renderCamps(){
+  const box=$("camps"); box.classList.toggle("single",CAMPS.length===1);
+  box.innerHTML=CAMPS.map(c=>`<button type="button" data-camp="${c}" aria-pressed="${c===camp}">${L(CN[c])}<small>${L(CSUB[c])}</small></button>`).join("");
+  box.querySelectorAll("button").forEach(b=>b.onclick=()=>{ if(b.dataset.camp===camp) return; camp=b.dataset.camp; fxMode = camp==="ret"?"ret":"fmc"; discTouched=false; renderAll();});
+}
+function renderPlans(){
+  const box=$("plans"); box.innerHTML="";
+  Object.keys(PLAN).filter(k=>k!=="sim"||CAMPS.includes("wb")).forEach(k=>{
+    const b=document.createElement("button"); b.type="button"; b.textContent=PLAN[k];
+    b.setAttribute("aria-pressed",String(k===plan)); b.disabled=!planOK(k);
+    b.title=b.disabled?t("SIMple solo aplica a Venta nueva","SIMple only applies to New Sale"):"";
+    b.onclick=()=>{plan=k; renderAll();}; box.appendChild(b);
+  });
+  $("planhint").textContent = camp==="wb" ? t("SIMple solo para activaciones nuevas en Venta nueva; no admite descuentos ni promociones.","SIMple is only for new activations in New Sale; no discounts or promotions.") : camp==="wk" ? t("SIMple no aplica en Winback.","SIMple doesn't apply to Winback.") : "";
+}
+function renderDevices(){
+  const sel=$("equipo"), prev=sel.value; sel.innerHTML="";
+  const groups={};
+  DEV.forEach((d,i)=>{ if(devOK(d)){ (groups[d.g]=groups[d.g]||[]).push([i,d]); } });
+  Object.entries(groups).forEach(([g,items])=>{
+    const og=document.createElement("optgroup"); og.label=L(G[g]);
+    items.forEach(([i,d])=>{ const o=document.createElement("option"); o.value=i; o.textContent=dn(d)+" · "+money(d.p); og.appendChild(o); });
+    sel.appendChild(og);
+  });
+  const vals=[...sel.options].map(o=>o.value);
+  if(vals.includes(prev)) sel.value=prev; else if(vals.length>1) sel.value=vals[1];
+  renderTiv();
+}
+function renderTiv(){
+  const d=DEV[+$("equipo").value]||DEV[0], sel=$("tiv"), prev=sel.value;
+  $("tivwrap").style.display = d.ty==="trade"?"":"none";
+  sel.innerHTML="";
+  if(d.ty==="trade"){ TI[d.ti].l.forEach((l,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=tl(l); sel.appendChild(o); });
+    sel.value = [...sel.options].some(o=>o.value===prev)? prev : String(sel.options.length-1); }
+}
+const CNAMES={tmo:{ess:"CoreMobile",enh:"ProMobile",ult:"SuperMobile"},claro:{ess:"Tier 1 (Business Red Plus)",enh:"Tier 2 (Business Red Extreme)",ult:"Tier 3 (Business Red Supreme)"}};
+function renderCPlans(){
+  const comp=$("comp").value, sel=$("cplan"), prev=sel.value; sel.innerHTML="";
+  const wrap=sel.closest("label"); if(comp==="Otro"){ wrap.style.display="none"; return; } wrap.style.display="";
+  const names= comp==="T-Mobile"? CNAMES.tmo : CNAMES.claro;
+  const sug = plan==="sim"?"ess":plan;
+  const o0=document.createElement("option"); o0.value=""; o0.textContent=t("Equivalente sugerido: ","Suggested equivalent: ")+names[sug]; sel.appendChild(o0);
+  const og1=document.createElement("optgroup"); og1.label= comp==="T-Mobile"?t("Planes actuales","Current plans"):t("Planes","Plans"); sel.appendChild(og1);
+  ["ess","enh","ult"].forEach(k=>{ const o=document.createElement("option"); o.value=k; o.textContent=names[k]; og1.appendChild(o); });
+  if(comp==="T-Mobile"){
+    const og2=document.createElement("optgroup"); og2.label="TMO Legacy Plans (2023–2024)"; sel.appendChild(og2);
+    ["lsel","ladv","lult","ledg"].forEach(k=>{ const o=document.createElement("option"); o.value=k; o.textContent=TMO[k][0]+" · "+TMO[k][2]+t(" de hotspot"," hotspot"); og2.appendChild(o); });
+  }
+  if([...sel.options].some(o=>o.value===prev)) sel.value=prev;
+}
+function renderCOffers(){
+  const comp=$("comp").value, sel=$("coferta"), prev=sel.value; sel.innerHTML="";
+  const opts=[["none",t("Ninguna oferta","No offer")]];
+  if(comp==="T-Mobile") opts.push(["tmo",t("Crédito de cambio de T-Mobile (único, al portar)","T-Mobile switching credit (one-time, on port-in)")],["tmo10",t("T-Mobile 10+ líneas en SuperMobile ($1,000 por línea)","T-Mobile 10+ lines on SuperMobile ($1,000 per line)")]);
+  if(comp==="Claro") opts.push(["clarofull",t("Claro Full PYMES: bono de portabilidad (convergente, $150)","Claro Full SMB: porting bonus (convergent, $150)")],["claro",t("Claro: bono de portabilidad sin fijo ($100 o $50)","Claro: porting bonus without fixed ($100 or $50)")]);
+  if(comp!=="Otro") opts.push(["manual",t("Otra oferta (escribir los montos)","Other offer (enter the amounts)")]);
+  opts.forEach(o=>{const x=document.createElement("option");x.value=o[0];x.textContent=o[1];sel.appendChild(x);});
+  if([...sel.options].some(o=>o.value===prev)) sel.value=prev;
+}
+function suggestion(){
+  const mot=$("motivo").value, alto=$("altovalor").checked, n=lines();
+  if(plan==="sim") return [0,1,t("SIMple no lleva descuento. Ofrece el precio bajo del plan y, si necesita equipo, el plazo que prefiera.","SIMple has no discount. Offer the plan's low price and, if they need a device, the term they prefer.")];
+  if(camp==="ret"){
+    if(alto||n>=4) return [10,6,t("<b>R3 · Alto valor:</b> $10 por 6 meses + upgrade de equipo. Requiere supervisor.","<b>R3 · High value:</b> $10 for 6 months + device upgrade. Requires a supervisor.")];
+    if(mot==="senal") return [5,6,t("<b>R4 · Prioridad de red:</b> add-on de Liberty Business Priority ($5) + $5 por 6 meses.","<b>R4 · Network priority:</b> Liberty Business Priority add-on ($5) + $5 for 6 months.")];
+    if(mot==="oferta") return [10,3,t("<b>R2 · Contraoferta:</b> $10 por 3 meses + comparación de valor.","<b>R2 · Counteroffer:</b> $10 for 3 months + value comparison.")];
+    return [5,3,t("<b>R1 · Ajuste de valor:</b> revisa el plan + $5 por 3 meses.","<b>R1 · Value adjustment:</b> review the plan + $5 for 3 months.")];
+  }
+  if(camp==="wk"){
+    if(alto||n>=4) return [10,6,t("<b>WK3 · Alto valor:</b> $10 por 6 meses. Solo Loyalty Discount, sin port-in.","<b>WK3 · High value:</b> $10 for 6 months. Loyalty Discount only, no port-in.")];
+    if(mot==="oferta") return [10,3,t("<b>WK2 · Contraoferta:</b> $10 por 3 meses. Solo Loyalty Discount, sin port-in.","<b>WK2 · Counteroffer:</b> $10 for 3 months. Loyalty Discount only, no port-in.")];
+    return [5,3,t("<b>WK1 · Regreso por precio:</b> $5 por 3 meses. Solo Loyalty Discount, sin port-in.","<b>WK1 · Price-driven return:</b> $5 for 3 months. Loyalty Discount only, no port-in.")];
+  }
+  if(alto || n>=3 || plan==="ult") return [10,6,t("<b>WB2 · Regreso completo:</b> port-in + trade-in o Tiered; cierra con $10 por 6 meses (aprobación del gerente).","<b>WB2 · Full return:</b> port-in + trade-in or Tiered; close with $10 for 6 months (manager approval).")];
+  return [plan==="enh"?10:5,3,t("<b>WB1 · Regreso básico:</b> port-in + equipo gratis; cierra con descuento por 3 meses (aprobación del gerente).","<b>WB1 · Basic return:</b> port-in + free device; close with a 3-month discount (manager approval).")];
+}
+function applySuggestion(){ const [m,mo,txt]=suggestion(); if(!discTouched){ $("monto").value=0; $("meses").value=1; } $("suggest").innerHTML= (m? t("Descuento de cierre (solo si hace falta para cerrar): ","Closing discount (only if needed to close): ") : "") + txt + (m? ` <button type="button" id="useClose" class="closebtn">${t("Aplicar","Apply")} ${"$"}${m} × ${mo} ${mesW(mo)}</button>`:""); $("suggest").dataset.lvl=txt.replace(/<[^>]+>/g,"").split(":")[0]; const b=$("useClose"); if(b) b.onclick=()=>{ discTouched=true; $("monto").value=m; $("meses").value=mo; calc(); }; }
+function lines(){
+  const el=$("lineas"); let n=parseInt(el.value,10);
+  if(!Number.isFinite(n)||n<1) n=1; if(n>29) n=29; return n;
+}
+function fixedCalc(){
+  const fm=fxMode||"none"; const paid=parseFloat($("fx_paid").value);
+  if(fm==="none") return null;
+  if(fm==="fmc") return {name:t("2P-1G + Voz · FMC (Internet 1 Gbps + 2 líneas de voz)","2P-1G + Voice · FMC (1 Gbps Internet + 2 voice lines)"), price:FMC_PRICE, paid:isNaN(paid)?null:paid, fmc:true, free2:$("fx_new").checked};
+  if(fm==="up"){
+    const base=$("fx_upbase").value; const opts=FX_UP.filter(o=>o[0]===base); const o=opts[Math.min(+$("fx_upto").value||0,opts.length-1)];
+    const bp=isNaN(paid)?o[1]:paid; const pr=o[3]==="+17"?(bp==null?0:bp+17):o[3];
+    return {name:o[2], price:pr, paid:bp, fmc:/FMC/.test(o[2]), obj:L(o[4])};
+  }
+  const rgu=$("fx_rgu").value, rows=FX_RET.filter(r=>r[0]===rgu), pp=isNaN(paid)?0:paid;
+  const o=rows.find(r=>pp<=r[1])||rows[rows.length-1]; const alt=+$("fx_alt").value;
+  if(rgu==="3P" && alt>=0) return {name:FX_ALT[alt][0]+" (alternativa)", price:FX_ALT[alt][1], paid:isNaN(paid)?null:paid, fmc:false, prio:FX_RET.indexOf(o)+1};
+  return {name:o[2], price:o[3], paid:isNaN(paid)?null:paid, fmc:/FMC/.test(o[2]), prio:FX_RET.indexOf(o)+1};
+}
+function devIndex(pred){ return DEV.findIndex(pred); }
+function recoCompute(){
+  const mot=$("motivo").value, alto=$("altovalor").checked, n=lines(), comp=$("comp").value, cv=$("cplan").value;
+  const tierOf=k=>({ess:"ess",enh:"enh",ult:"ult",sim:"ess",lsel:"ess",ladv:"enh",lult:"ult",ledg:"ult"})[k];
+  let rp, why;
+  if(alto){ rp="ult"; why=t("Cuenta de alto valor: Ultra da 500 GB de hotspot, Business Priority (QCI-6) incluido y 37 destinos LATAM.","High-value account: Ultra gives 500 GB of hotspot, Business Priority (QCI-6) included and 37 LATAM destinations."); }
+  else if(mot==="senal"){ rp= n>=3?"ult":"enh"; why= rp==="ult"?t("Problemas de señal: Ultra incluye Business Priority (QCI-6) ilimitado.","Signal issues: Ultra includes unlimited Business Priority (QCI-6)."):t("Problemas de señal: Enhanced con el add-on de Business Priority.","Signal issues: Enhanced with the Business Priority add-on."); }
+  else if(camp==="wb" && mot==="precio" && n<=2 && comp==="Claro"){ rp="sim"; why=t("Cuenta pequeña sensible a precio que viene de Claro: SIMple a $40/$30 por línea.","Small, price-sensitive account coming from Claro: SIMple at $40/$30 per line."); }
+  else if(comp!=="Otro"){ rp=tierOf(cv||plan)||"enh"; const nm = comp==="T-Mobile" ? TMO[cv||plan][0] : CLARO[cv||plan][0];
+    why=t(`Equivalente a ${nm}: ${PLAN[rp]} con ${HOT[rp]} de hotspot, roaming ilimitado y cargos de $1.50.`,`Equivalent to ${nm}: ${PLAN[rp]} with ${HOT[rp]} of hotspot, unlimited roaming and $1.50 fees.`); }
+  else { rp=plan; why=t(`${PLAN[rp]}: ${HOT[rp]} de hotspot y roaming ilimitado en MX/CA.`,`${PLAN[rp]}: ${HOT[rp]} of hotspot and unlimited roaming in MX/CA.`); }
+  if(rp==="sim" && camp!=="wb") rp="ess";
+  const keep=plan; plan=rp; const [m,mo,txt]=suggestion(); plan=keep;
+  const port = camp==="wb" && rp!=="sim";
+  let di=0, dwhy=t("Equipo propio (sin equipo nuevo).","Own device (no new device).");
+  if(camp==="wb" && rp!=="sim"){
+    di = rp==="ult" ? devIndex(d=>d.n.startsWith("Galaxy S25 Ultra")&&d.ty==="promo") : devIndex(d=>d.n.startsWith("Galaxy S26 FE")&&d.ty==="promo");
+    dwhy = rp==="ult" ? t("Galaxy S25 Ultra gratis ($1,299.99) sin trade-in, a 36 meses. Alternativa iPhone: iPhone 16 gratis en Ultra.","Free Galaxy S25 Ultra ($1,299.99) with no trade-in, on 36 months. iPhone alternative: free iPhone 16 on Ultra.") : t("Galaxy S26 FE gratis ($699.99) sin trade-in, a 36 meses: el modelo más reciente con menor costo de subsidio. Alternativa iPhone: iPhone 16e o 17e gratis.","Free Galaxy S26 FE ($699.99) with no trade-in, on 36 months: the newest model with the lowest subsidy cost. iPhone alternative: free iPhone 16e or 17e.");
+  } else if(camp==="ret" && (alto||n>=4)){ di=devIndex(d=>d.ty==="vc"&&d.n.startsWith("iPhone 16e")); dwhy=t("Valued Customer (Call Center): iPhone 16e gratis a 24 meses, combinable con Loyalty Discount.","Valued Customer (Call Center): free iPhone 16e on 24 months, combinable with the Loyalty Discount."); }
+  const lbp = mot==="senal" && (rp==="ess"||rp==="enh");
+  const curRgu3 = fxMode==="ret" && $("fx_rgu").value==="3P";
+  const fm = curRgu3 ? "ret" : "fmc";
+  const fr=$("fx_new").checked;
+  const fwhy = fm==="fmc" ? t(`FMC: 2P 1G + Voz a $54.99, ${money(REG_1G-FMC_PRICE)} menos que el regular, por cable o fibra${fr?", con los primeros 2 meses del fijo gratis":""}. Si cancela el móvil, pasa a 2P 500M.`,`FMC: 2P 1G + Voice at $54.99, ${money(REG_1G-FMC_PRICE)} less than regular, over cable or fiber${fr?", with the first 2 months of fixed service free":""}. If mobile is canceled, it moves to 2P 500M.`) : t("Cliente con TV (3P): mantener Triple Play con la tabla de retención y sumar las líneas móviles.","Customer with TV (3P): keep Triple Play using the retention table and add the mobile lines.");
+  const [pa,pc]=PORT[rp]||[0,0];
+  const devCred = di>0 ? Math.min(typeof DEV[di].c==="object"?(DEV[di].c[rp]||0):DEV[di].c, DEV[di].p) : 0;
+  const value = (port?pa*Math.min(n,pc):0) + devCred*n + (fm==="fmc"?(REG_1G-FMC_PRICE)*36 + (fr?FMC_PRICE*2:0):0);
+  const closeVal = rp==="sim"?0:m*mo*n;
+  return {plan:rp, why, m, mo, txt, port, di, dwhy, lbp, fm, fwhy, value, closeVal, pa, pc};
+}
+function recoRender(){
+  const r=recoCompute();
+  const cur={plan, m:+$("monto").value, mo:+$("meses").value, port:$("port").value==="si", di:+$("equipo").value, lbp:$("lbp").checked, fm:fxMode};
+  const ok=(b)=>b?'<span class="ok">✓</span>':'<span class="no">•</span>';
+  const items=[
+    [cur.plan===r.plan, `<b>Plan:</b> ${PLAN[r.plan]}<small>${r.why}</small>`],
+    [cur.fm===r.fm, `<b>${t("Fijo","Fixed")}:</b> ${r.fm==="fmc"?t("FMC 2P 1G + Voz · $54.99","FMC 2P 1G + Voice · $54.99"):t("Retención 3P","3P retention")}<small>${r.fwhy}</small>`],
+    [true, r.plan==="sim"?t(`<b>Descuento:</b> no aplica a SIMple`,`<b>Discount:</b> doesn't apply to SIMple`):`<b>${t("Descuento de cierre (no incluido)","Closing discount (not included)")}:</b> ${money(r.m)} ${t("por línea","per line")} × ${r.mo} ${mesW(r.mo)}<small>${t("Úsalo solo si el cliente no acepta la oferta.","Use it only if the customer doesn't accept the offer.")} ${r.txt.replace(/<[^>]+>/g,"")}</small>`, "close"],
+    [cur.di===r.di, `<b>${t("Equipo","Device")}:</b> ${dn(DEV[r.di])}<small>${r.dwhy}</small>`]];
+  if(camp==="wb") items.push([cur.port===r.port, r.port?t(`<b>Port-in:</b> ${money(r.pa)} por línea (máx. ${r.pc} líneas) en 36 meses<small>Combinable con la oferta de equipo.</small>`,`<b>Port-in:</b> ${money(r.pa)} per line (max. ${r.pc} lines) over 36 months<small>Combinable with the device offer.</small>`):t(`<b>Port-in:</b> no aplica a SIMple`,`<b>Port-in:</b> doesn't apply to SIMple`)]);
+  if(r.lbp) items.push([cur.lbp, t(`<b>Liberty Business Priority:</b> add-on de $5<small>Prioridad en congestión. Como cierre, el descuento de $5 × 6 meses lo cubre.</small>`,`<b>Liberty Business Priority:</b> $5 add-on<small>Priority during congestion. As a close, the $5 × 6-month discount covers it.</small>`)]);
+  const allOk=items.every(i=>i[0]);
+  $("reco").innerHTML=`<h3>${t("Oferta recomendada","Recommended offer")} <button type="button" id="recoApply" ${allOk?"disabled":""}>${allOk?t("Aplicada","Applied"):t("Aplicar recomendación","Apply recommendation")}</button></h3>
+    <ul>${items.map(i=>`<li>${i[2]==="close"?'<span style="color:var(--muted)">◦</span>':ok(i[0])}<span>${i[1]}</span></li>`).join("")}</ul>
+    <p class="rv">${t("Beneficios incluidos (a 36 meses)","Included benefits (over 36 months)")}: <b>${money(r.value)}</b>, ${t("en créditos de equipo, port-in, ahorro FMC frente al precio regular y 2 meses gratis del fijo.","in device credits, port-in, FMC savings vs. the regular price and 2 free months of fixed service.")}${r.closeVal?t(` El descuento de cierre agregaría hasta ${money(r.closeVal)}.`,` The closing discount would add up to ${money(r.closeVal)}.`):""}</p>
+    ${savingsLine()}
+    <p class="rv" style="color:var(--muted)">${t("Puedes cambiar cualquier opción; la recomendación se actualiza sola.","You can change any option; the recommendation updates on its own.")}</p>`;
+  if(!allOk) $("recoApply").onclick=()=>applyReco(r);
+}
+function savingsLine(){
+  const Lc=LIBCALC, C=COMPCALC; if(!Lc||!C) return "";
+  const fee=FEE.lib, n=Lc.n;
+  const lib36 = Lc.fixP*36 - (Lc.freeFix2||0) + (Lc.base+fee+Lc.lbp)*36*n - Lc.disc*Lc.meses*n - Lc.pAmt*Lc.portLines + (Lc.devP - Lc.credit)*Lc.devLines;
+  let comp36 = C.cp*36*n - (C.cUnico + C.cDesc*C.cMeses)*n + (Lc.devP - Math.min(C.cEq, Lc.devP))*Lc.devLines;
+  if(Lc.fixP>0){ if(FIXCOMP && FIXCOMP.cfix!==null){ comp36 += FIXCOMP.cfix*36 - FIXCOMP.ccred*36; } else { return `<p class="rv">${t(`Ahorro frente a ${C.name}: escribe el precio del fijo de la competencia en el paso 1 para calcularlo.`,`Savings vs. ${C.name}: enter the competitor's fixed price in step 1 to calculate it.`)}</p>`; } }
+  const s=comp36-lib36;
+  return `<p class="rv"><b>${s>=0?t("Ahorro frente a","Savings vs."):t("Costo adicional frente a","Additional cost vs.")} ${C.name} ${t("en 36 meses","over 36 months")}: ${money(Math.abs(s))}</b> (${t("cuenta completa","full account")}: ${Lc.fixP>0?t("fijo, ","fixed, "):""}${n} ${linW(n)} ${t("y equipos, con cargos de recobro","and devices, with recovery fees")}).${s<0?t(" Justifícalo con hotspot, roaming, prioridad y conexión por cable o fibra."," Justify it with hotspot, roaming, priority and a cable or fiber connection."):""}${Lc.devLines>0&&!C.cEq?t(" Supone el mismo equipo a precio completo en la competencia; si le ofrecen crédito de equipo, escríbelo en el paso 6."," Assumes the same device at full price with the competitor; if they're offered a device credit, enter it in step 6."):""}</p>`;
+}
+function applyReco(r){
+  plan=r.plan; fxMode=r.fm;
+  renderPlans(); renderDevices(); renderCPlans(); renderCOffers(); renderFix();
+  applySuggestion();
+  $("port").value = r.port ? "si" : "no";
+  if([...$("equipo").options].some(o=>o.value===String(r.di))) $("equipo").value=String(r.di);
+  renderTiv(); $("lbp").checked=r.lbp;
+  calc();
+}
+// Fixed-only quote (Fixed Sales Tool): packages and regular prices come from the tool's SOHO_OFFERS.
+const FO_FALLBACK=[{id:"2p-500",svc:"2P",bw:"500MB",video:null,mrr:67.99},{id:"2p-1g",svc:"2P",bw:"1GB",video:null,mrr:84.99},{id:"3p-edp-500",svc:"3P",bw:"500MB",video:"Español De Primera",mrr:76.49},{id:"3p-edp-1g",svc:"3P",bw:"1GB",video:"Español De Primera",mrr:81.49},{id:"1p-600",svc:"1P",bw:"600MB",video:null,mrr:276.99},{id:"2p-600",svc:"2P",bw:"600MB",video:null,mrr:286.99},{id:"3p-edp-600",svc:"3P",bw:"600MB",video:"Español De Primera",mrr:313.49},{id:"3p-ult-600",svc:"3P",bw:"600MB",video:"Ultimate",mrr:361.49}];
+const FO=(()=>{ try{ if(TOOL==="fixed" && window.parent!==window){ const o=window.parent.eval("typeof SOHO_OFFERS!=='undefined' ? SOHO_OFFERS : null"); if(Array.isArray(o) && o.length) return o.filter(x=>x.fmc!=="yes").map(x=>({id:x.id,svc:x.svc,bw:x.bw,video:x.video,mrr:x.mrr})); } }catch(e){} return FO_FALLBACK; })();
+const foName=o=>o.svc+" "+String(o.bw).replace("MB"," MB").replace("GB"," GB")+(o.video?" · "+o.video:"")+(o.svc==="2P"?t(" (Internet + Voz)"," (Internet + Voice)"):o.svc==="3P"?t(" (Internet + Video + Voz)"," (Internet + Video + Voice)"):" (Internet)");
+const FIXONLY=()=>TOOL==="fixed" && fxMode==="nomob";
+function toolLabels(){
+  const b=document.querySelector('#fixmodes button[data-fm="none"], #fixmodes button[data-fm="nomob"]'); if(!b) return;
+  if(TOOL==="fixed"){ b.dataset.fm="nomob"; b.textContent=t("Sin servicio móvil (solo fijo)","No mobile service (fixed only)"); }
+  else if(TOOL==="mobile"){ b.textContent=t("Sin servicio fijo (solo móvil)","No fixed service (mobile only)"); }
+  b.setAttribute("aria-pressed",String(b.dataset.fm===fxMode));
+}
+function calcFixedOnly(){
+  const o=FO.find(x=>x.id===$("fx_fo").value)||FO[0];
+  const paid=parseFloat($("fx_paid").value);
+  $("cplan").closest("label").style.display="none";
+  $("total").textContent=money(o.mrr);
+  $("totalcap").textContent=t("al mes, solo servicio fijo (precio regular, sin FMC)","per month, fixed service only (regular price, no FMC)");
+  $("perline").textContent="";
+  $("desglose").innerHTML=[[t("Fijo: ","Fixed: ")+foName(o),o.mrr],["Total",o.mrr,"tot"]].map(r=>`<tr class="${r[2]||""}"><td>${r[0]}</td><td>${money(r[1])}</td></tr>`).join("");
+  const notes=[];
+  if(!isNaN(paid)) notes.push(Math.abs(o.mrr-paid)<0.005 ? t("Queda igual a lo que paga hoy en el fijo.","Same as what they pay today for fixed.") : t("Cambio frente a lo que paga hoy: ","Change vs. what they pay today: ")+`<strong>${o.mrr-paid>0?"+":"−"}${money(Math.abs(o.mrr-paid))}</strong>`+t(" al mes."," per month."));
+  notes.push(t(`Con líneas móviles (FMC): 2P 1G + Voz a <strong>${money(FMC_PRICE)}</strong> al mes y los primeros 2 meses del fijo gratis.`,`With mobile lines (FMC): 2P 1G + Voice at <strong>${money(FMC_PRICE)}</strong> per month and the first 2 months of fixed service free.`));
+  $("acct").innerHTML=notes.join("<br>"); $("acct").style.display="";
+  $("nivel").textContent=L(CN[camp])+" · "+t("Solo fijo","Fixed only");
+  $("aprob").textContent=t("Sin aprobación","No approval needed");
+  $("alerts").innerHTML=`<li>${t("Cotización solo de fijo: los descuentos, créditos y equipos móviles no aplican. Confirma el precio en el sistema antes de cotizar.","Fixed-only quote: mobile discounts, credits and devices don't apply. Confirm the price in the system before quoting.")}</li>`;
+  $("cmp").innerHTML=""; $("cmp36").innerHTML=""; $("valor").innerHTML="";
+  $("fixhint").textContent=t("Prospecto sin servicio móvil: cotiza solo el fijo con los precios regulares del Fixed Sales Tool. La oferta líder sigue siendo FMC al añadir líneas móviles.","Prospect with no mobile service: quote fixed only, with the Fixed Sales Tool's regular prices. FMC is still the lead offer once mobile lines are added.");
+  const comp=$("comp").value, isT=comp==="T-Mobile";
+  if(comp!=="Otro"){
+    const cof=$("fx_claro_of").value, CO=CLARO_FIX[cof];
+    const cfix= isT? (parseFloat($("fx_tmo").value)||0) : (CO? CO.p1 : parseFloat($("fx_claro").value));
+    const cfix36= isT? cfix : (CO? CO.p36 : cfix);
+    let ccred=0;
+    if(isT && $("fx_tmcard").checked) ccred+=300/36;
+    if(!isT && $("fx_clport").checked) ccred+=(150+200+120)/36;
+    const speed=/1\s?G/i.test(o.bw)?t("1 Gbps contratado","1 Gbps contracted"):String(o.bw).replace("MB"," Mbps")+t(" contratado"," contracted");
+    const l36=o.mrr*36, c36=isNaN(cfix)?null:(cfix36-ccred)*36;
+    $("cmpfix").innerHTML=`<h3>${t("Fijo frente a ","Fixed vs. ")}${comp}</h3>
+      <table class="lines"><tr><td></td><td>Liberty</td><td>${comp}</td></tr>
+      <tr><td>${t("Conexión","Connection")}</td><td>${t("Cable o fibra","Cable or fiber")}</td><td>${isT?t("5G inalámbrico fijo","5G fixed wireless"):t("Fibra","Fiber")}</td></tr>
+      <tr><td>${t("Velocidad","Speed")}</td><td>${speed}</td><td>${isT?t("Típica 91–361 Mbps (5G)","Typical 91–361 Mbps (5G)"):(CO?L(CO.sp):t("Según cotización","Per quote"))}</td></tr>
+      <tr><td>${t("Mes 1","Month 1")}</td><td>${money(o.mrr)}</td><td>${isNaN(cfix)?t("Escribe el precio","Enter the price"):money(cfix)}</td></tr>
+      ${ccred?`<tr class="neg"><td>${t("Créditos (equivalente mensual)","Credits (monthly equivalent)")}</td><td></td><td>−${money(ccred)}</td></tr>`:""}
+      <tr class="tot"><td>${t("36 meses","36 months")}</td><td>${money(l36)}</td><td>${c36===null?"—":money(c36)}</td></tr></table>
+      <p class="hint">${!isT&&CO?L(CO.note)+" ":""}${isT?t("Business Internet de T-Mobile depende de la señal 5G en el local; Liberty entrega la velocidad contratada por cable o fibra.","T-Mobile Business Internet depends on 5G signal at the location; Liberty delivers the contracted speed over cable or fiber."):""}</p>`;
+  } else $("cmpfix").innerHTML="";
+  $("guion").textContent=t(`Con Liberty tiene ${foName(o)} por cable o fibra a ${money(o.mrr)} al mes${isT?", con la velocidad contratada y no por señal 5G como el de T-Mobile":""}. Si añade líneas móviles, el internet de 1 Gbps con voz le queda en ${money(FMC_PRICE)} y los primeros 2 meses del fijo son gratis.`,`With Liberty you get ${foName(o)} over cable or fiber at ${money(o.mrr)} per month${isT?", at the contracted speed instead of a 5G signal like T-Mobile's":""}. If you add mobile lines, 1 Gbps internet with voice comes to ${money(FMC_PRICE)} and the first 2 months of fixed service are free.`);
+  $("reco").innerHTML=`<h3>${t("Oferta recomendada","Recommended offer")} <button type="button" id="foFmc">${t("Cotizar con FMC","Quote with FMC")}</button></h3>
+    <ul><li><span class="ok">✓</span><span><b>${t("Fijo","Fixed")}:</b> ${foName(o)} · ${money(o.mrr)}<small>${t("Precio regular, sin líneas móviles.","Regular price, no mobile lines.")}</small></span></li>
+    <li><span style="color:var(--muted)">◦</span><span><b>${t("Siguiente paso: agrega móvil (FMC)","Next step: add mobile (FMC)")}:</b> 2P 1G + ${t("Voz","Voice")} · ${money(FMC_PRICE)}<small>${t(`${money(REG_1G-FMC_PRICE)} menos al mes que el 2P 1G regular y 2 meses del fijo gratis al activar y mantener líneas móviles.`,`${money(REG_1G-FMC_PRICE)} less per month than regular 2P 1G, plus 2 free months of fixed when activating and keeping mobile lines.`)}</small></span></li></ul>`;
+  $("foFmc").onclick=()=>{ fxMode="fmc"; renderFix(); calc(); };
+}
+function renderFix(){
+  if(fxMode===null) fxMode = camp==="ret" ? "ret" : "fmc";
+  document.querySelectorAll("#fixmodes button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.fm===fxMode)));
+  const show=(id,on)=>{$(id).style.display=on?"":"none";};
+  show("fx_upbase_w",fxMode==="up"); show("fx_upto_w",fxMode==="up"); show("fx_rgu_w",fxMode==="ret"); show("fx_alt_w",fxMode==="ret"&&$("fx_rgu").value==="3P");
+  show("fx_paid_w",fxMode!=="none"); show("fx_new_w",fxMode!=="none" && fxMode!=="nomob");
+  const fo=FIXONLY(); show("fx_fo_w",fo);
+  const fv=$("fx_fo").value; $("fx_fo").innerHTML=FO.map(o=>`<option value="${o.id}">${foName(o)} · ${money(o.mrr)}</option>`).join(""); $("fx_fo").value = FO.some(o=>o.id===fv) ? fv : (FO.some(o=>o.id==="2p-1g") ? "2p-1g" : FO[0].id);
+  document.querySelectorAll(".panel > .step").forEach((st,i)=>{ if(i>=2) st.style.display=fo?"none":""; });
+  $("altovalor").closest("label").style.display=fo?"none":"";
+  if(!fo) $("cplan").closest("label").style.display = $("comp").value==="Otro" ? "none" : "";
+  toolLabels(); show("fx_claro_w",$("fx_claro_of").value==="man"); show("fixrow2",fxMode!=="none"); show("fx_cl_w",fxMode!=="none"); show("fx_tm_w",fxMode!=="none");
+  const bs=$("fx_upbase");
+  if(!bs.options.length){ [...new Set(FX_UP.map(o=>o[0]))].forEach(b=>{const o=FX_UP.find(x=>x[0]===b); const op=document.createElement("option"); op.value=b; op.textContent=b+(o[1]?" · "+money(o[1]):""); bs.appendChild(op);}); }
+  const prev=$("fx_upto").value; const opts=FX_UP.filter(o=>o[0]===bs.value);
+  $("fx_upto").innerHTML=opts.map((o,i)=>`<option value="${i}">${pn(o[2])}${o[3]==="+17"?" (+$17)":" · "+money(o[3])}</option>`).join("");
+  if(prev && +prev<opts.length) $("fx_upto").value=prev;
+}
+function calc(){
+  if(FIXONLY()){ calcFixedOnly(); return; }
+  const n=lines(), raw=parseInt($("lineas").value,10);
+  let eq=parseInt($("equipos").value,10); if(!Number.isFinite(eq)||eq<0) eq=0; if(eq>n) eq=n;
+  const idx=Math.min(n,6)-1;
+  const base=PRICES[plan][idx];
+  const disc= plan==="sim"?0:+$("monto").value, meses=+$("meses").value;
+  const d=DEV[+$("equipo").value]||DEV[0];
+  const term = d.t==="pick" ? +$("plazo").value : d.t;
+  $("plazowrap").style.display = d.t==="pick" ? "" : "none";
+  $("equipohint").textContent = plan==="sim" ? t("SIMple: el equipo solo se vende a precio regular en plazos (12, 18, 24 o 36 meses). No aplican ofertas de equipo, trade-in ni port-in.","SIMple: devices are sold only at regular price on installments (12, 18, 24 or 36 months). No device offers, trade-in or port-in apply.") : "";
+  const credit=creditOf(d,+$("tiv").value||0);
+  const devMo = term? Math.max(0,(d.p-credit)/term):0;
+  const devLines = d.ty==="byod"?0:eq;
+  const portSel = $("port").value==="si";
+  const portOK = camp==="wb" && portSel && plan!=="sim" && d.ty!=="byod" && term===36;
+  const [pAmt,pCap]= PORT[plan]||[0,0];
+  const portMo = portOK? pAmt/36:0, portLines= portOK? Math.min(n,pCap,devLines):0;
+  const lbpOK = $("lbp").checked && (plan==="ess"||plan==="enh");
+  $("lbpwrap").style.display = (plan==="ult"||plan==="sim")?"none":"";
+  const lbp = lbpOK?5:0;
+  const svc = base+FEE.lib+lbp-disc;
+  const total= svc-(portLines?portMo:0)+(devLines?devMo:0);
+  $("portwrap").style.display = CAMPS.includes("wb") ? "" : "none";
+  $("portwrap").style.opacity = camp==="wb"?1:.5;
+
+  let lh="";
+  if(Number.isFinite(raw)&&raw>29) lh=t("Máximo 29 líneas para estos descuentos; se calcula con 29. ","Maximum 29 lines for these discounts; calculated with 29. ");
+  if(plan!=="sim" && n>=6) lh+=t("Desde 6 líneas, cada línea de "+PLAN[plan]+" cuesta lo mismo que con 6 ("+money(PRICES[plan][5])+"). El total de la cuenta sí sube con cada línea.","From 6 lines on, each "+PLAN[plan]+" line costs the same as with 6 ("+money(PRICES[plan][5])+"). The account total still goes up with each line.");
+  else if(plan==="sim" && n>=4) lh+=t("Desde 4 líneas, cada línea de SIMple cuesta $20. El total de la cuenta sí sube con cada línea.","From 4 lines on, each SIMple line costs $20. The account total still goes up with each line.");
+  $("lineshint").textContent=lh;
+
+  const fx = fixedCalc(); const fixP = fx? fx.price : 0; const freeFix = (fx && fx.fmc && $("fx_new").checked)? fixP : 0; if(fx) fx.free2 = !!freeFix;
+  const acct = fixP - freeFix + svc*n - portMo*portLines + devMo*devLines;
+  LIBCALC={fixP, freeFix2: freeFix*2, base, lbp, disc, meses, n, pAmt: portOK?pAmt:0, portLines, devP:d.p, credit, devLines};
+  const cd=cdCalc(); const acctAll = acct + cd.total + FEE.lib*cd.lines;
+  $("total").textContent=money(acctAll);
+  $("totalcap").textContent=t("al mes para la cuenta (","per month for the account (")+n+" "+linW(n)+(fx?t(" + fijo"," + fixed"):"")+(cd.total?" + connected devices":"")+t("), primer mes, con cargo de recobro","), first month, with recovery fee");
+  $("perline").textContent=t("Por línea: ","Per line: ")+money(svc-FEE.lib)+t(" sin cargo de recobro, "," without recovery fee, ")+money(svc)+t(" con cargo"," with fee")+((portLines||devLines)?" · "+money(total)+t(" en una línea con equipo"," on a line with a device")+(portLines?t(" y port-in"," and port-in"):""):"")+".";
+  const x=(k,v)=>k+" × "+money(v);
+  const rows=[];
+  if(fx) rows.push([t("Fijo: ","Fixed: ")+pn(fx.name), fixP]);
+  if(freeFix) rows.push([t("Fijo gratis los primeros 2 meses (FMC con líneas móviles)","Fixed free for the first 2 months (FMC with mobile lines)"), -freeFix]);
+  rows.push([ "Plan "+PLAN[plan]+": "+x(n,base), base*n ]);
+  if(lbp) rows.push(["Liberty Business Priority: "+x(n,lbp), lbp*n]);
+  if(disc) rows.push([(camp==="wb"?"Welcome Back Discount":"Loyalty Discount")+" ("+meses+" "+mesW(meses)+"): "+x(n,-disc), -disc*n]);
+  if(portLines) rows.push([t("Crédito de port-in (36 meses): ","Port-in credit (36 months): ")+x(portLines,-portMo), -portMo*portLines]);
+  if(devLines) rows.push([t("Equipo ","Device ")+dn(d)+" ("+term+" "+t("meses","months")+"): "+x(devLines,devMo), devMo*devLines]);
+  cd.rows.forEach(rr=>rows.push(rr));
+  rows.push([t("Subtotal sin cargo de recobro","Subtotal without recovery fee"), acctAll-FEE.lib*(n+cd.lines), "sub"]);
+  rows.push([t("Cargo de recobro: ","Recovery fee: ")+x(n+cd.lines,FEE.lib), FEE.lib*(n+cd.lines)]);
+  rows.push([t("Total con cargo de recobro","Total with recovery fee"), acctAll, "tot"]);
+  $("desglose").innerHTML=rows.map(r=>`<tr class="${r[2]||(r[1]<0?"neg":"")}"><td>${r[0]}</td><td>${money(r[1])}</td></tr>`).join("");
+  const notes=[];
+  if(freeFix) notes.push(t(`Desde el mes 3, con el fijo: <strong>${money(acctAll+freeFix)}</strong> al mes.`,`From month 3, with fixed service: <strong>${money(acctAll+freeFix)}</strong> per month.`));
+  if(disc) notes.push(t(`Desde el mes ${meses+1}, sin el descuento: <strong>${money(acctAll+freeFix+disc*n)}</strong> al mes.`,`From month ${meses+1}, without the discount: <strong>${money(acctAll+freeFix+disc*n)}</strong> per month.`));
+  if(fx && fx.fmc) notes.push(t(`Si cancela todas las líneas móviles, el fijo pasa a 2P 500M y pierde la doble velocidad.`,`If all mobile lines are canceled, fixed service moves to 2P 500M and loses the double speed.`));
+  $("acct").innerHTML = notes.join("<br>");
+  $("acct").style.display = notes.length? "": "none";
+
+  const lvl=$("suggest").dataset.lvl||"";
+  $("nivel").textContent=L(CN[camp])+(lvl?" · "+lvl.trim():"");
+  let ap=t("Sin aprobación","No approval needed");
+  if(disc){ ap= camp==="wb"?t("Aprobación del gerente","Manager approval"): (disc===10&&meses===6)?t("Aprobación del supervisor","Supervisor approval"):t("Lo aprueba el representante","Rep can approve"); }
+  $("aprob").textContent=ap;
+
+  const A=[];
+  if(camp==="wb" && portSel && !portOK){
+    if(plan==="sim") A.push(["w",t("SIMple no recibe crédito de port-in.","SIMple doesn't get port-in credit.")]);
+    else A.push(["w",t("Port-in no elegible: requiere smartphone en plan a plazos de 36 meses.","Port-in not eligible: requires a smartphone on a 36-month installment plan.")]);
+  }
+  if(portOK && n>pCap) A.push(["",t("Solo "+pCap+" líneas reciben port-in en "+PLAN[plan]+"; el resto recibe equipo y descuento.","Only "+pCap+" lines get port-in on "+PLAN[plan]+"; the rest get device and discount.")]);
+  if(portOK && devLines<Math.min(n,pCap)) A.push(["",t("El port-in requiere equipo a 36 meses en cada línea; sube “Equipos nuevos” para que más líneas lo reciban.","Port-in requires a 36-month device on each line; raise “New devices” so more lines get it.")]);
+  if(disc && camp==="wb") A.push(["w",t("Pide aprobación del gerente antes de ofrecer el Welcome Back Discount. En factura aparece como Loyalty Discount.","Get manager approval before offering the Welcome Back Discount. It shows on the bill as Loyalty Discount.")]);
+  if(camp==="ret") A.push(["",t("No cambies el plan si la línea tiene créditos de equipo o de port-in activos.","Don't change the plan if the line has active device or port-in credits.")]);
+  if(camp==="wk") A.push(["",t("Winback: solo Loyalty Discount. Sin port-in, sin SIMple y sin ofertas de equipo.","Winback: Loyalty Discount only. No port-in, no SIMple and no device offers.")]);
+  if(d.ty==="vc") A.push(["",t("Valued Customer Device Offer: solo Call Center, desde el 19 de noviembre de 2026. Se combina con el Loyalty Discount.","Valued Customer Device Offer: Call Center only, starting November 19, 2026. Combines with the Loyalty Discount.")]);
+  if(d.ty==="trade"){ A.push(["",t("Confirma el valor del trade-in en el portal de Assurant antes de cotizar.","Confirm the trade-in value in the Assurant portal before quoting.")]);
+    if(credit===0) A.push(["w",t("Con ese valor de trade-in el equipo no recibe crédito.","At that trade-in value the device gets no credit.")]); }
+  $("alerts").innerHTML=A.map(a=>`<li class="${a[0]}">${a[1]}</li>`).join("");
+
+  const comp=$("comp").value;
+  const ck=$("cplan").value||plan;
+  const lib=svc;
+  const compLabel = comp==="Otro"?t("Otro","Other"):comp;
+  if(comp!=="Otro"){
+    const isT=comp==="T-Mobile";
+    const isLegacy = isT && ck.charAt(0)==="l";
+    const name= isT? (isLegacy? TMO[ck][0] : "T-Mobile "+TMO[ck][0]) : "Claro "+CLARO[ck][0];
+    const tIdx = isT? Math.min(n, TMO[ck][1].length)-1 : 0;
+    const cp= isT? TMO[ck][1][tIdx]+FEE.tmo : CLARO[ck][1]+FEE.claro;
+    const hot= hs(isT? TMO[ck][2]:CLARO[ck][2]);
+    const max=Math.max(lib,cp)*1.1, diff=lib-cp;
+    const libSub=lib-FEE.lib, cSub=cp-(isT?FEE.tmo:FEE.claro);
+    $("cmp").innerHTML=`<h3>${t("Servicio por línea, mes 1","Service per line, month 1")}</h3>
+      <table class="lines"><tr><td></td><td>${t("Sin cargo","Without fee")}</td><td>${t("Con cargo","With fee")}</td></tr><tr><td>Liberty</td><td>${money(libSub)}</td><td>${money(lib)}</td></tr><tr><td>${name}</td><td>${money(cSub)}</td><td>${money(cp)}</td></tr></table>
+      <div class="bar"><span>Liberty</span><div class="track"><div class="fill" style="width:${lib/max*100}%;background:var(--accent)"></div></div><span class="v">${money(lib)}</span></div>
+      <div class="bar"><span>${name}</span><div class="track"><div class="fill" style="width:${cp/max*100}%;background:var(--muted)"></div></div><span class="v">${money(cp)}</span></div>
+      <p class="hint">${diff>0?t("Liberty cuesta "+money(diff)+" más por línea; justifícalo con "+HOT[plan]+" de hotspot contra "+hot+".","Liberty costs "+money(diff)+" more per line; justify it with "+HOT[plan]+" of hotspot vs. "+hot+"."):t("Liberty cuesta "+money(-diff)+" menos por línea y da "+HOT[plan]+" de hotspot contra "+hot+".","Liberty costs "+money(-diff)+" less per line and gives "+HOT[plan]+" of hotspot vs. "+hot+".")}${isT&&!isLegacy&&n>6?t(" T-Mobile no publica precio a 7+ líneas; se usa el de 6."," T-Mobile doesn't publish 7+ line pricing; the 6-line price is used."):""}</p>`;
+    const co=$("coferta").value;
+    $("cmanual").style.display = co==="manual"?"":"none";
+    let cUnico=0,cDesc=0,cMeses=0,cEq=0;
+    if(co==="tmo"){ cUnico = ck==="ult"?200:ck==="enh"?100:0;
+      $("cofhint").textContent = cUnico? t("T-Mobile da "+money(cUnico)+" una sola vez por línea nueva que porta su número, 3 a 4 ciclos después.","T-Mobile gives "+money(cUnico)+" one time per new line that ports its number, 3 to 4 cycles later.")
+        : t("CoreMobile no tiene crédito de cambio; solo aplica en ProMobile ($100) y SuperMobile ($200).","CoreMobile has no switching credit; it only applies on ProMobile ($100) and SuperMobile ($200)."); }
+    else if(co==="tmo10"){ cUnico = (ck==="ult" && n>=10)?1000:0;
+      $("cofhint").textContent = cUnico? t("T-Mobile da $10,000 en créditos a cuentas nuevas de 10+ líneas en SuperMobile ($1,000 por línea en 36 créditos).","T-Mobile gives $10,000 in credits to new accounts with 10+ lines on SuperMobile ($1,000 per line over 36 credits).") : t("Solo aplica a cuentas nuevas de 10 o más líneas en SuperMobile (equivalente a Mix Ultra).","Only applies to new accounts with 10 or more lines on SuperMobile (equivalent to Mix Ultra)."); }
+    else if(co==="clarofull"){ cUnico=150; $("cofhint").textContent=t("Claro Full PYMES: hasta $150 por línea portada si el negocio tiene fijo y móvil con Claro. También da 3 meses gratis en las 2 primeras líneas de Business Red Plus, Extreme o Supreme.","Claro Full SMB: up to $150 per ported line if the business has fixed and mobile with Claro. It also gives 3 free months on the first 2 lines of Business Red Plus, Extreme or Supreme."); }
+    else if(co==="claro"){ cUnico = n>=2?100:50; $("cofhint").textContent=t("Sin servicio fijo con Claro: $100 por línea con 2 o más líneas, o $50 por una línea.","Without Claro fixed service: $100 per line with 2 or more lines, or $50 for one line."); }
+    else if(co==="manual"){ cUnico=+$("cunico").value||0; cDesc=+$("cdesc").value||0; cMeses=Math.min(36,+$("cmeses").value||0); cEq=+$("cequipo").value||0;
+      $("cofhint").textContent=t("Escribe lo que el cliente dice que le ofrecen, por línea. Se compara con el mismo equipo.","Enter what the customer says they're being offered, per line. It's compared with the same device."); }
+    else $("cofhint").textContent=t("Elige la oferta que tiene en mano para comparar el costo total.","Choose the offer they have in hand to compare total cost.");
+    if(isLegacy){ cUnico=0; cDesc=0; cMeses=0; cEq=0; $("cofhint").textContent=t("TMO Legacy Plan: comparas contra lo que el excliente paga hoy en T-Mobile (precios con −$5 de AutoPay). Las ofertas de cambio de T-Mobile no aplican a un cliente que ya está en ese plan.","TMO Legacy Plan: you compare against what the former customer pays T-Mobile today (prices with −$5 AutoPay). T-Mobile's switching offers don't apply to a customer already on that plan."); }
+    const isTM = comp==="T-Mobile";
+    $("ctmodevwrap").style.display = isTM?"":"none";
+    $("tmolist").style.display = isTM?"":"none";
+    if(isTM){
+      $("tmolist").innerHTML=(lang==="en"?[
+        "<b>Switching credit:</b> $200 on SuperMobile and $100 on ProMobile per new line that ports; one-time, 3 to 4 cycles later.",
+        "<b>10+ new lines on SuperMobile:</b> $10,000 in credits ($1,000 per line over 36 months).",
+        "<b>iPhone 18 Pro Max:</b> on us ($1,200) + $200 porting, with trade-in, on SuperMobile; 24 credits.",
+        "<b>iPhone Duo or 18 Pro:</b> up to $1,400 with trade-in or $1,100 without trade-in when switching to SuperMobile.",
+        "<b>Galaxy Z8:</b> up to $1,300 with trade-in when switching to SuperMobile.",
+        "They combine with the switching credit and have no line limit."]:[
+        "<b>Crédito de cambio:</b> $200 en SuperMobile y $100 en ProMobile por línea nueva que porta; único, 3 a 4 ciclos después.",
+        "<b>10+ líneas nuevas en SuperMobile:</b> $10,000 en créditos ($1,000 por línea en 36 meses).",
+        "<b>iPhone 18 Pro Max:</b> por la casa ($1,200) + $200 de portabilidad, con trade-in, en SuperMobile; 24 créditos.",
+        "<b>iPhone Duo o 18 Pro:</b> hasta $1,400 con trade-in o $1,100 sin trade-in al cambiarse a SuperMobile.",
+        "<b>Galaxy Z8:</b> hasta $1,300 con trade-in al cambiarse a SuperMobile.",
+        "Se combinan con el crédito de cambio y no tienen límite de líneas."]).map(s=>`<li>${s}</li>`).join("");
+    }
+    const tdv = isTM? $("ctmodev").value : "none";
+    const TDV={pm18:[1200,200,"iPhone 18 Pro Max"],duoti:[1400,0,t("iPhone Duo o 18 Pro","iPhone Duo or 18 Pro")],duono:[1100,0,t("iPhone Duo o 18 Pro","iPhone Duo or 18 Pro")],z8:[1300,0,"Galaxy Z8"]};
+    if(tdv!=="none" && !isLegacy){
+      let tdvNote="";
+      if(ck!=="ult"){ tdvNote=t(" La oferta de equipo de T-Mobile requiere SuperMobile; elige SuperMobile en “Plan del competidor” para aplicarla."," T-Mobile's device offer requires SuperMobile; choose SuperMobile in “Competitor plan” to apply it."); }
+      else { cEq += TDV[tdv][0]; cUnico += TDV[tdv][1];
+        tdvNote=t(" Oferta de equipo de T-Mobile: "+money(TDV[tdv][0])+" en el "+TDV[tdv][2]+(TDV[tdv][1]?" + "+money(TDV[tdv][1])+" de portabilidad":"")+", en 24 créditos."," T-Mobile device offer: "+money(TDV[tdv][0])+" on the "+TDV[tdv][2]+(TDV[tdv][1]?" + "+money(TDV[tdv][1])+" porting":"")+", over 24 credits.")+(d.ty==="byod"?t(" Elige un equipo en el paso 5 para compararlo con el mismo equipo."," Choose a device in step 5 to compare with the same device."):""); }
+      $("cofhint").textContent += tdvNote;
+    }
+    const hasDev=d.ty!=="byod", devNet= hasDev? d.p:0;
+    const libCost=(base+FEE.lib+lbp)*36 - disc*meses - (portOK?pAmt:0) + (devNet-(hasDev?credit:0));
+    const cCost=cp*36 - cUnico - cDesc*cMeses + (devNet-Math.min(cEq,devNet));
+    COMPCALC={cp, cUnico, cDesc, cMeses, cEq, name};
+    const libVal=disc*meses+(portOK?pAmt:0)+(hasDev?credit:0), cVal=cUnico+cDesc*cMeses+Math.min(cEq,devNet);
+    const m2=Math.max(libCost,cCost)*1.1||1, d2=libCost-cCost;
+    $("cmp36").innerHTML=`<h3>${t("Costo total por línea en 36 meses (servicio y equipo)","Total cost per line over 36 months (service and device)")}</h3>
+      <div class="bar"><span>Liberty</span><div class="track"><div class="fill" style="width:${libCost/m2*100}%;background:var(--accent)"></div></div><span class="v">${money(libCost)}</span></div>
+      <div class="bar"><span>${name}</span><div class="track"><div class="fill" style="width:${cCost/m2*100}%;background:var(--muted)"></div></div><span class="v">${money(cCost)}</span></div>
+      <table class="lines"><tr><td>${t("Valor de nuestra oferta por línea","Value of our offer per line")}</td><td>${money(libVal)}</td></tr><tr><td>${t("Valor de la oferta de "+compLabel,"Value of "+compLabel+"'s offer")}</td><td>${money(cVal)}</td></tr></table>
+      <p class="hint">${d2>0?t("En 36 meses, Liberty cuesta "+money(d2)+" más por línea ("+money(d2/36)+" al mes).","Over 36 months, Liberty costs "+money(d2)+" more per line ("+money(d2/36)+" per month)."):t("En 36 meses, Liberty le ahorra "+money(-d2)+" por línea ("+money(-d2/36)+" al mes).","Over 36 months, Liberty saves "+money(-d2)+" per line ("+money(-d2/36)+" per month).")}${t(" Incluye cargos de recobro (Liberty $1.50, T-Mobile $5.49, Claro $4.50); los precios de T-Mobile ya incluyen su 3.ª línea gratis."," Includes recovery fees (Liberty $1.50, T-Mobile $5.49, Claro $4.50); T-Mobile prices already include its free 3rd line.")}</p>`;
+    const dest=plan==="ult"?"37":"20";
+    let g = isT
+      ? t(`Con nosotros paga $1.50 en cargos en vez de $5.49, tiene ${HOT[plan]} de hotspot contra ${hot} en ${TMO[ck][0]}, y voz, texto y datos ilimitados en México, Canadá y ${dest} destinos, cuando T-Mobile solo da 5 GB.`,`With us you pay $1.50 in fees instead of $5.49, you get ${HOT[plan]} of hotspot vs. ${hot} on ${TMO[ck][0]}, and unlimited talk, text and data in Mexico, Canada and ${dest} destinations, while T-Mobile only gives 5 GB.`)
+      : t(`Con cargos de $4.50, Claro ${CLARO[ck][0]} le cuesta ${money(CLARO[ck][1]+FEE.claro)} y le da ${hot} de hotspot; con ${PLAN[plan]} usted tiene ${HOT[plan]}${plan!=="sim"?" y acceso a Liberty Business Priority para mantenerse conectado en horas pico":""}.`,`With $4.50 in fees, Claro ${CLARO[ck][0]} costs you ${money(CLARO[ck][1]+FEE.claro)} and gives you ${hot} of hotspot; with ${PLAN[plan]} you get ${HOT[plan]}${plan!=="sim"?" and access to Liberty Business Priority to stay connected at peak hours":""}.`);
+    if(portOK) g+=t(` Además, por traer su número recibe ${money(pAmt)} por línea en créditos durante 36 meses${co==="tmo"&&cUnico?", más que los "+money(cUnico)+" únicos de T-Mobile":""}.`,` Plus, for bringing your number you get ${money(pAmt)} per line in credits over 36 months${co==="tmo"&&cUnico?", more than T-Mobile's one-time "+money(cUnico):""}.`);
+    if(lbp) g+=t(` Con Liberty Business Priority su equipo tiene preferencia en la red cuando hay congestión.`,` With Liberty Business Priority your devices get network preference during congestion.`);
+    if(disc) g+=t(` Y le aplico ${money(disc)} de descuento por línea durante ${meses} ${mesW(meses)}.`,` And I'll apply a ${money(disc)} discount per line for ${meses} ${mesW(meses)}.`);
+    $("guion").textContent=g;
+  } else {
+    COMPCALC=null; $("cmp").innerHTML=""; $("cmp36").innerHTML=""; $("cmanual").style.display="none";
+    $("ctmodevwrap").style.display="none"; $("tmolist").style.display="none";
+    $("cofhint").textContent=t("Elige T-Mobile o Claro en el paso 2 para comparar ofertas.","Choose T-Mobile or Claro in step 2 to compare offers.");
+    const dest=plan==="ult"?"37":"20";
+    $("guion").textContent=t(`Con ${PLAN[plan]} tiene ${HOT[plan]} de hotspot, roaming ilimitado en México, Canadá y ${dest} destinos, y solo $1.50 en cargos por línea.`,`With ${PLAN[plan]} you get ${HOT[plan]} of hotspot, unlimited roaming in Mexico, Canada and ${dest} destinations, and only $1.50 in fees per line.`);
+  }
+
+  if(fx){
+    let ht="";
+    if(fxMode==="fmc") ht=t(`FMC habilitado: 2P 1G + Voz a ${money(FMC_PRICE)}, ${money(REG_1G-FMC_PRICE)} menos al mes que el 2P 1G regular (${money(REG_1G)}) y ${money(REG_500-FMC_PRICE)} menos que el 2P 500M regular (${money(REG_500)}).${fx.free2?" Primeros 2 meses del fijo gratis al activar y mantener las líneas móviles.":""} Si cancela el móvil, el fijo pasa a 2P 500M y pierde la doble velocidad.`,`FMC enabled: 2P 1G + Voice at ${money(FMC_PRICE)}, ${money(REG_1G-FMC_PRICE)} less per month than regular 2P 1G (${money(REG_1G)}) and ${money(REG_500-FMC_PRICE)} less than regular 2P 500M (${money(REG_500)}).${fx.free2?" First 2 months of fixed service free when activating and keeping the mobile lines.":""} If mobile is canceled, fixed moves to 2P 500M and loses the double speed.`);
+    else if(fxMode==="up") ht=fx.obj+(fx.fmc?t(" Requiere líneas móviles (ya incluidas en esta cotización)."," Requires mobile lines (already included in this quote)."):"");
+    else ht=t(`Prioridad ${fx.prio} de la tabla de retención.`,`Priority ${fx.prio} in the retention table.`)+(fx.fmc?t(" Con líneas móviles aplica FMC (2P 1G a $54.99, con 2 meses del fijo gratis); sin móvil sería 2P 500M a $54.99."," With mobile lines FMC applies (2P 1G at $54.99, with 2 free months of fixed); without mobile it would be 2P 500M at $54.99."):"")+($("fx_rgu").value==="3P"&&fx.paid!=null&&fx.price>fx.paid&&+$("fx_alt").value<0?t(" La sugerida sube la factura; considera una alternativa."," The suggested option raises the bill; consider an alternative."):"");
+    if(fx.paid!=null) ht+= Math.abs(fx.price-fx.paid)<0.005 ? t(" El fijo queda igual a lo que paga hoy."," Fixed stays the same as what they pay today.") : t(` Cambio en el fijo frente a lo que paga hoy: `,` Change in fixed vs. what they pay today: `)+`${fx.price-fx.paid>0?"+":"−"}${money(Math.abs(fx.price-fx.paid))}`+t(" al mes."," per month.");
+    if(fxMode!=="fmc" && !fx.fmc && !/^3P/.test(fx.name)) ht+=t(` Oferta líder: FMC (2P 1G a ${money(FMC_PRICE)}) al combinar con las líneas móviles.`,` Lead offer: FMC (2P 1G at ${money(FMC_PRICE)}) when bundled with the mobile lines.`);
+    $("fixhint").textContent=ht;
+    const comp2=$("comp").value;
+    if(comp2!=="Otro"){
+      const isT2=comp2==="T-Mobile", ck2=$("cplan").value||plan;
+      const legacy2=isT2&&ck2.charAt(0)==="l";
+      const cpl= isT2? TMO[ck2][1][Math.min(n,TMO[ck2][1].length)-1]+FEE.tmo : CLARO[ck2][1]+FEE.claro;
+      const cof=$("fx_claro_of").value, CO=CLARO_FIX[cof];
+      const cfix= isT2? (parseFloat($("fx_tmo").value)||0) : (CO? CO.p1 : parseFloat($("fx_claro").value));
+      const cfix36= isT2? cfix : (CO? CO.p36 : cfix);
+      let ccred=0;
+      if(isT2 && $("fx_tmcard").checked) ccred+=300/36;
+      if(!isT2 && $("fx_clport").checked) ccred+=(150+200+120)/36;
+      const libM = acct, compM = isNaN(cfix)? null : cfix + cpl*n - ccred;
+      FIXCOMP={cfix: isNaN(cfix)? null : cfix36, ccred};
+      const speed = /1G/.test(fx.name)?t("1 Gbps contratado","1 Gbps contracted"): (/(\d{3})M/.test(fx.name)? fx.name.match(/(\d{3})M/)[1]+t(" Mbps contratado"," Mbps contracted"):t("Según paquete","Per package"));
+      const cname= isT2? (legacy2?TMO[ck2][0]:"T-Mobile "+TMO[ck2][0]) : "Claro "+CLARO[ck2][0];
+      $("cmpfix").innerHTML=`<h3>${t("Cuenta completa con fijo, mes 1","Full account with fixed, month 1")}</h3>
+        <table class="lines"><tr><td></td><td>Liberty</td><td>${comp2}</td></tr>
+        <tr><td>${t("Conexión fija","Fixed connection")}</td><td>${t("Cable o fibra","Cable or fiber")}</td><td>${isT2?t("5G inalámbrico fijo","5G fixed wireless"):t("Fibra","Fiber")}</td></tr>
+        <tr><td>${t("Velocidad","Speed")}</td><td>${speed}</td><td>${isT2?t("Típica 91–361 Mbps (5G); 24–111 Mbps (4G LTE)","Typical 91–361 Mbps (5G); 24–111 Mbps (4G LTE)"):(CO?L(CO.sp):t("Según cotización","Per quote"))}</td></tr>
+        <tr><td>${t("Fijo","Fixed")}</td><td>${freeFix?t("$0.00 (meses 1–2), luego ","$0.00 (months 1–2), then ")+money(fixP):money(fixP)}</td><td>${isNaN(cfix)?t("Escribe el precio","Enter the price"):money(cfix)}</td></tr>
+        <tr><td>${t("Móvil con cargos","Mobile with fees")} (${n} ${linW(n)})</td><td>${money(acct-(fixP-freeFix))}</td><td>${money(cpl*n)}</td></tr>
+        ${ccred?`<tr class="neg"><td>${t("Créditos del fijo (equivalente mensual)","Fixed credits (monthly equivalent)")}</td><td></td><td>−${money(ccred)}</td></tr>`:""}
+        <tr class="tot"><td>Total</td><td>${money(libM)}</td><td>${compM===null?"—":money(compM)}</td></tr></table>
+        <p class="hint">${t(`El total de Liberty incluye descuentos, port-in y equipo de esta cotización; el del competidor, plan (${cname}) y cargos. `,`Liberty's total includes this quote's discounts, port-in and device; the competitor's includes plan (${cname}) and fees. `)}${!isT2&&CO?L(CO.note)+" ":""}${isT2?t("Business Internet de T-Mobile depende de la señal 5G en el local; Liberty entrega la velocidad contratada por cable o fibra.","T-Mobile Business Internet depends on 5G signal at the location; Liberty delivers the contracted speed over cable or fiber."):""}</p>`;
+    } else { $("cmpfix").innerHTML=""; FIXCOMP=null; }
+    if(comp2!=="Otro") $("guion").textContent += (fxMode==="fmc"||fx.fmc) ? t(` Además, al combinar con sus líneas, el internet de 1 Gbps con voz le queda en ${money(FMC_PRICE)}, ${money(REG_1G-FMC_PRICE)} menos que el precio regular${fx.free2?", y los primeros 2 meses del fijo son gratis":""}${comp2==="T-Mobile"?", y por cable o fibra, no por señal 5G como el de T-Mobile":""}.`,` Plus, bundled with your lines, 1 Gbps internet with voice comes to ${money(FMC_PRICE)}, ${money(REG_1G-FMC_PRICE)} less than the regular price${fx.free2?", and the first 2 months of fixed service are free":""}${comp2==="T-Mobile"?", over cable or fiber, not 5G signal like T-Mobile's":""}.`) : "";
+  } else { FIXCOMP=null; $("fixhint").textContent=t("Sin servicio fijo en esta cotización. La oferta líder es FMC: 2P 1G + Voz a $54.99 al combinar con las líneas móviles.","No fixed service in this quote. The lead offer is FMC: 2P 1G + Voice at $54.99 when bundled with the mobile lines."); $("cmpfix").innerHTML=""; }
+
+  const vDisc=disc*meses*n, vPort=portOK?pAmt*portLines:0, vDev=credit*devLines;
+  setTimeout(recoRender,0);
+  $("valor").innerHTML=`${t("Beneficios incluidos para la cuenta (créditos y descuentos)","Included benefits for the account (credits and discounts)")}: <b>${money(vDisc+vPort+vDev)}</b> (${t("descuentos","discounts")} ${money(vDisc)}${vPort?", port-in "+money(vPort):""}${vDev?", "+t("crédito de equipos","device credit")+" "+money(vDev):""}).`;
+}
+function renderAll(){
+  if(!planOK(plan)) plan="enh";
+  document.body.dataset.camp=camp;
+  renderCamps();
+  renderPlans(); renderDevices(); renderCPlans(); renderCOffers(); renderFix(); cdRender(); applySuggestion(); calc();
+}
+function setLang(l){
+  lang=l; if(!EMBED){ try{ localStorage.setItem("offerAssistLang",l); }catch(e){} }
+  applyStatic(); renderAll();
+}
+document.querySelectorAll(".langs button").forEach(b=>b.onclick=()=>{ if(b.dataset.lang!==lang) setLang(b.dataset.lang); });
+["monto","meses"].forEach(id=>$(id).addEventListener("input",()=>{ discTouched = +$("monto").value>0; }));
+document.querySelectorAll("#fixmodes button").forEach(b=>b.onclick=()=>{fxMode=b.dataset.fm; renderFix(); calc();});
+["fx_upbase","fx_rgu"].forEach(id=>$(id).addEventListener("input",()=>{ if(id==="fx_upbase") $("fx_upto").value="0"; renderFix(); calc(); }));
+["fx_fo","fx_upto","fx_alt","fx_paid","fx_tmo","fx_claro","fx_clport","fx_tmcard"].forEach(id=>$(id).addEventListener("input",calc));
+$("fx_claro_of").addEventListener("input",()=>{renderFix(); calc();});
+$("fx_new").addEventListener("input",calc);
+["cd_on","cd_data_plan","cd_fl_plan"].forEach(id=>$(id).addEventListener("input",()=>{cdRender(); calc();}));
+["cd_tab_n","cd_tab_dev","cd_data_n","cd_data_dev","cd_fl_n","cd_fl_term"].forEach(id=>$(id).addEventListener("input",calc));
+let lastLines=lines();
+$("lineas").addEventListener("input",()=>{
+  const n=lines(), eqEl=$("equipos"); const eq=parseInt(eqEl.value,10);
+  if(!Number.isFinite(eq)||eq===lastLines||eq>n) eqEl.value=n;
+  lastLines=n; applySuggestion(); calc();
+});
+["motivo","altovalor"].forEach(id=>$(id).addEventListener("input",()=>{applySuggestion();calc();}));
+$("comp").addEventListener("input",()=>{renderCPlans();renderCOffers();calc();});
+$("cplan").addEventListener("input",calc);
+$("equipo").addEventListener("input",()=>{renderTiv();calc();});
+["equipos","port","monto","meses","plazo","tiv","lbp","coferta","ctmodev","cunico","cdesc","cmeses","cequipo"].forEach(id=>$(id).addEventListener("input",calc));
+window.oaSetLang=l=>{ if((l==="en"||l==="es") && l!==lang) setLang(l); };
+applyStatic();
+renderAll();
+const DEFAULTS={};
+document.querySelectorAll(".panel input[id], .panel select[id]").forEach(el=>{ DEFAULTS[el.id]= el.type==="checkbox" ? el.checked : el.value; });
+function restoreFields(){
+  Object.entries(DEFAULTS).forEach(([id,v])=>{ const el=$(id); if(!el) return; if(el.type==="checkbox") el.checked=v; else if(el.tagName!=="SELECT" || [...el.options].some(o=>o.value===v)) el.value=v; });
+}
+function resetAll(){
+  camp=DEFAULT_CAMP; plan="enh"; fxMode=null; discTouched=false;
+  restoreFields(); renderAll(); restoreFields(); renderFix(); cdRender(); calc();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+$("resetAll").addEventListener("click", resetAll);
+</script>
+
+</body>
+</html>
