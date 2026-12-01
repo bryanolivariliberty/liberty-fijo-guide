@@ -8,16 +8,19 @@
 // ═══════════════════════════════════════════════════════════════════════════
 function sohoState(){
   if(!state.soho || !state.soho.product) state.soho = {product:'2P', tech:'HFC', term:36, fmc:false};
+  if(!SOHO_PRODUCTS.some(p=>p.id===state.soho.product)) state.soho.product = '2P';   // e.g. 1P, no longer offered
+  if(!sohoHasFmcChoice(state.soho.product)) state.soho.fmc = false;
   return state.soho;
 }
 function sohoEs(){ return lang==='es'; }
 const SOHO_PRODUCTS = [
-  {id:'1P',   icon:'internet', en:'1P Internet',                es:'1P Internet',                subEn:'Internet only',               subEs:'Solo internet'},
-  {id:'2P',   icon:'phone',    en:'2P Internet + Voice',        es:'2P Internet + Voz',          subEn:'Internet and phone line',     subEs:'Internet y línea de teléfono'},
-  {id:'3P',   icon:'tv',       en:'3P Internet + Voice + Video',es:'3P Internet + Voz + Video',  subEn:'Adds Español De Primera or Ultimate', subEs:'Añade Español De Primera o Ultimate'},
-  {id:'BIAB', icon:'shield',   en:'Liberty Business in a Box',  es:'Liberty Business in a Box',  subEn:'Safety Connection · LTE backup',subEs:'Safety Connection · respaldo LTE'}
+  {id:'2P',   icons:['internet','phone'],    en:'2P Internet + Voice',        es:'2P Internet + Voz',          subEn:'Internet and phone line',     subEs:'Internet y línea de teléfono'},
+  {id:'3P',   icons:['internet','phone','tv'],       en:'3P Internet + Voice + Video',es:'3P Internet + Voz + Video',  subEn:'Adds Español De Primera or Ultimate', subEs:'Añade Español De Primera o Ultimate'},
+  {id:'BIAB', icons:['shield'],   en:'Liberty Business in a Box',  es:'Liberty Business in a Box',  subEn:'Safety Connection · Mobile backup',subEs:'Safety Connection · respaldo móvil'}
 ];
 const BW_ORDER = {'500MB':1,'600MB':2,'1GB':3};
+// FMC switch only when some offer of the product has a separate FMC price
+function sohoHasFmcChoice(product){ return SOHO_OFFERS.some(o=>o.svc===product && o.fmc==='yes'); }
 
 function sohoSvcName(o, es){
   if(o.svc==='1P') return '1P Internet';
@@ -117,9 +120,9 @@ function renderPlansTab(){
   $('#plans-controls').innerHTML = `
     <div class="sp-step"><span class="sp-n">1</span>${es?'Escoge el producto':'Pick the product'}</div>
     <div class="sp-products" role="tablist">${SOHO_PRODUCTS.map(pr=>{
-      const n = pr.id==='BIAB' ? BIAB_SAFETY.length : sohoGroups(pr.id).length;
+      const n = pr.id==='BIAB' ? BIAB_SAFETY.length : new Set(sohoGroups(pr.id).map(g=>g.bw)).size;
       return `<button class="sp-prod ${S.product===pr.id?'on':''} ${pr.id==='BIAB'?'is-biab':''}" role="tab" aria-selected="${S.product===pr.id}" data-prod="${pr.id}">
-        <span class="sp-ic">${icon(pr.icon)}</span>
+        <span class="sp-ics">${pr.icons.map(i=>`<span class="sp-ic">${icon(i)}</span>`).join('')}</span>
         <span class="sp-pt"><b>${es?pr.es:pr.en}</b><small>${es?pr.subEs:pr.subEn}</small></span>
         <span class="sp-from">${es?'Desde':'From'} <b>${fmt(sohoFrom(pr.id))}</b>/${mo}<i>${n} ${es?(n===1?'velocidad':'velocidades'):(n===1?'speed':'speeds')}</i></span>
       </button>`;}).join('')}</div>`;
@@ -131,7 +134,7 @@ function renderPlansTab(){
     <div class="sp-opts">
       <div class="ctrl-group"><span class="ctrl-label">${t('ctrl.tech')}</span>${seg('tech',[['HFC','HFC (COAX)'],['FTTx','FTTx']])}</div>
       <div class="ctrl-group"><span class="ctrl-label">${es?'Término':'Term'}</span>${seg('term',[[24,es?'24 meses':'24 mo'],[36,es?'36 meses':'36 mo']])}</div>
-      ${S.product!=='BIAB' ? `<label class="sp-fmc ${S.fmc?'on':''}"><input type="checkbox" id="spFmc" ${S.fmc?'checked':''}><span class="sp-sw"></span>
+      ${S.product!=='BIAB' && sohoHasFmcChoice(S.product) ? `<label class="sp-fmc ${S.fmc?'on':''}"><input type="checkbox" id="spFmc" ${S.fmc?'checked':''}><span class="sp-sw"></span>
         <span><b>${es?'Cliente con móvil B2B (FMC)':'Customer has B2B mobile (FMC)'}</b><small>${es?'Muestra el precio FMC donde aplica':'Shows the FMC price where it applies'}</small></span></label>` : ''}
     </div>`;
   $$('[data-prod]').forEach(b=>b.addEventListener('click', ()=>{ S.product = b.dataset.prod; renderPlansTab(); }));
@@ -181,9 +184,9 @@ function renderBiabCards(){
   const row = (l, v) => `<div class="biab-row"><span>${l}</span><b>${v}</b></div>`;
   return `<div class="biab-intro">
       <div><b>🔒 Liberty Business in a Box · Safety Connection</b>
-      <p>${es?'Internet + voz con respaldo LTE y seguridad administrada, en un solo paquete. Lo que cambia entre planes es la velocidad; los add-ons incluidos vienen con cada plan.'
-             :'Internet + voice with LTE backup and managed security, in one bundle. What changes between plans is the speed; the included add-ons come with every plan.'}</p></div>
-      <span class="biab-badge">${es?'Respaldo LTE incluido':'LTE backup included'}</span>
+      <p>${es?'Internet + voz con respaldo móvil y seguridad administrada, en un solo paquete. Lo que cambia entre planes es la velocidad; los add-ons incluidos vienen con cada plan.'
+             :'Internet + voice with mobile backup and managed security, in one bundle. What changes between plans is the speed; the included add-ons come with every plan.'}</p></div>
+      <span class="biab-badge">${es?'Respaldo móvil incluido':'Mobile backup included'}</span>
     </div>
     <div class="sp-grid">${BIAB_SAFETY.map((b,i)=>`
       <article class="soho-card biab-card2">
@@ -195,7 +198,7 @@ function renderBiabCards(){
           <div class="biab-addons-h">${es?'Add-ons incluidos':'Included add-ons'}</div>
           ${row(b.hw, fmt(b.hwPrice))}
           ${row('WAN & MSS', fmt(b.wanMss))}
-          ${row(es?'SIM Card (respaldo LTE)':'SIM Card (LTE backup)', fmt(b.sim))}
+          ${row(es?'SIM Card (respaldo móvil)':'SIM Card (Mobile backup)', fmt(b.sim))}
           ${row(es?'IP estático':'Static IP', fmt(b.ip))}
         </div>
         <div class="soho-actions">
@@ -205,9 +208,9 @@ function renderBiabCards(){
     <div class="biab-what">
       <b>${es?'Qué incluye cada add-on':'What each add-on is'}</b>
       <ul>
-        <li><b>FortiWiFi / FortiGate 30G ${es?'o':'or'} 50G + FortiExtender 101G (FEX-101G)</b> — ${es?'firewall con WiFi y el equipo de respaldo LTE que mantiene el negocio conectado si falla la conexión principal; el respaldo soporta hasta 300 Mbps. El plan de 1000 MB usa el 50G.':'firewall with WiFi, and the LTE backup unit that keeps the business online if the main connection fails; the backup supports up to 300 Mbps. The 1000 MB plan uses the 50G.'}</li>
+        <li><b>FortiWiFi / FortiGate 30G ${es?'o':'or'} 50G + FortiExtender 101G (FEX-101G)</b> — ${es?'firewall con WiFi y el equipo de respaldo móvil que mantiene el negocio conectado si falla la conexión principal; el respaldo soporta hasta 300 Mbps. El plan de 1000 MB usa el 50G.':'firewall with WiFi, and the mobile backup unit that keeps the business online if the main connection fails; the backup supports up to 300 Mbps. The 1000 MB plan uses the 50G.'}</li>
         <li><b>WAN & MSS</b> — ${es?'WAN administrado y servicio de seguridad administrada (Managed Security Service).':'managed WAN and Managed Security Service.'}</li>
-        <li><b>SIM Card</b> — ${es?'la línea de datos LTE que usa el FortiExtender para el respaldo.':'the LTE data line the FortiExtender uses for the backup.'}</li>
+        <li><b>SIM Card</b> — ${es?'la línea de datos móvil que usa el FortiExtender para el respaldo.':'the mobile data line the FortiExtender uses for the backup.'}</li>
         <li><b>${es?'IP estático':'Static IP'}</b> — ${es?'dirección IP fija para cámaras, acceso remoto o servidores.':'a fixed IP address for cameras, remote access or servers.'}</li>
       </ul>
       <p>${es?'"Cotizar este plan" pone en la Cotización el 2P y cada add-on como su propia línea, así el total coincide con el precio del paquete.':'"Quote this plan" puts the 2P and each add-on in the Cart as their own lines, so the total matches the bundle price.'}</p>
