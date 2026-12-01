@@ -217,8 +217,8 @@ function atlasObjectionMatcher(q, n){
     const fmc = fmcOf(n);
     let list = SOHO_OFFERS.filter(o=>(!prod || o.svc===prod) && (!spd || o.bw===spd));
     if(/\bultimate\b/.test(n)) list = list.filter(o=>o.video==='Ultimate');
-    if(!list.length) return {html:atlasT(`There’s no ${prod||''} ${spd||''} offer in Our Plans. Available speeds are 500 MB, 600 MB and 1 GB (and 300–1000 MB in Safety Connection).`,
-                                         `No hay oferta ${prod||''} ${spd||''} en Nuestros Planes. Las velocidades son 500 MB, 600 MB y 1 GB (y 300–1000 MB en Safety Connection).`),
+    if(!list.length) return {html:atlasT(`There’s no ${prod||''} ${spd||''} offer in Our Plans. Available offers are 2P and 3P at 500 MB and 1 GB (and 300–1000 MB in Safety Connection).`,
+                                         `No hay oferta ${prod||''} ${spd||''} en Nuestros Planes. Las ofertas son 2P y 3P en 500 MB y 1 GB (y 300–1000 MB en Safety Connection).`),
                              actions:[act('Open Our Plans','Abrir Nuestros Planes', ()=>go('planes'))]};
     // prefer the FMC / non-FMC variant the rep asked for
     const pick = list.filter(o => fmc ? o.fmc!=='no' : o.fmc!=='yes');
@@ -269,10 +269,9 @@ function atlasObjectionMatcher(q, n){
       `<b>Equal to Equal RGU:</b> para el pago de penalidad del competidor, el cliente debe activar un servicio equivalente al que tenía (mismo tipo de RGU). Detalles en Promociones.`),
       actions:[act('Open Promotions','Abrir Promociones', ()=>go('promos'))], kb:'pago penalidad competidor Equal to Equal RGU'})),
     I(['fmc','double bandwidth','doble velocidad','duplica','movil b2b'], ()=>({html:atlasT(
-      `<b>FMC:</b> with an active B2B mobile line, the internet qualifies for <b>Double Bandwidth</b> and FMC prices (2P: $60.99 at 500 MB, $62.99 at 1 GB). There is no FMC offer on the mobile side. Confirm eligibility in MyKnowledge (Salesforce).`,
-      `<b>FMC:</b> con un móvil B2B activo, el internet califica para <b>Double Bandwidth</b> y precios FMC (2P: $60.99 en 500 MB, $62.99 en 1 GB). No hay oferta FMC del lado móvil. Confirma la elegibilidad en MyKnowledge (Salesforce).`),
-      actions:[act('Show FMC prices','Ver precios FMC', ()=>{ state.soho = Object.assign(state.soho||{tech:'HFC',term:36,product:'2P'}, {fmc:true}); go('planes'); }),
-               act('FMC card in the Sales Flow','Tarjeta FMC en el Flujo', ()=>goFlow(2))], kb:'FMC Double Bandwidth elegibilidad'})),
+      `<b>FMC:</b> with an active B2B mobile line, the internet qualifies for <b>Double Bandwidth</b>. There is no FMC offer on the mobile side. Confirm eligibility in MyKnowledge (Salesforce).`,
+      `<b>FMC:</b> con un móvil B2B activo, el internet califica para <b>Double Bandwidth</b>. No hay oferta FMC del lado móvil. Confirma la elegibilidad en MyKnowledge (Salesforce).`),
+      actions:[act('FMC card in the Sales Flow','Tarjeta FMC en el Flujo', ()=>goFlow(2))], kb:'FMC Double Bandwidth elegibilidad'})),
     I(['rate increase','aumento','incremento','renovacion','renewal'], ()=>({html:atlasT(
       `<b>2026 Rate Increase:</b> applies to existing customers on renewal or service update. The prices in the tool already include it.`,
       `<b>Rate Increase 2026:</b> aplica a clientes existentes en renovación o actualización de servicio. Los precios de la herramienta ya lo incluyen.`), kb:'Rate Increase 2026'})),
@@ -285,8 +284,8 @@ function atlasObjectionMatcher(q, n){
       `Las ofertas SOHO tienen el <b>mismo precio mensual en 24 o 36 meses</b>; solo cambia el código de descuento. Escoge el término en Nuestros Planes o en el paso Término de la Cotización.`),
       actions:[act('Open Our Plans','Abrir Nuestros Planes', ()=>go('planes'))], kb:'término contrato SOHO'})),
     I(['safety','box','biab','respaldo','backup','5g','fortiextender','fortigate','fex','sim card','add-ons incluidos'], ()=>({html:atlasT(
-      `<b>Liberty Business in a Box · Safety Connection</b>: 2P + FortiWiFi/FortiGate + FortiExtender 101G (LTE backup, up to 300 Mbps) + WAN & MSS + SIM Card + Static IP. 300 MB $207.99 · 500 MB $210.99 · 1000 MB $222.99. “Quote this plan” puts each add-on in the Cart as its own line.`,
-      `<b>Liberty Business in a Box · Safety Connection</b>: 2P + FortiWiFi/FortiGate + FortiExtender 101G (respaldo LTE, hasta 300 Mbps) + WAN & MSS + SIM Card + IP estático. 300 MB $207.99 · 500 MB $210.99 · 1000 MB $222.99. “Cotizar este plan” pone cada add-on en la Cotización como su propia línea.`),
+      `<b>Liberty Business in a Box · Safety Connection</b>: 2P + FortiWiFi/FortiGate + FortiExtender 101G (Mobile backup, up to 300 Mbps) + WAN & MSS + SIM Card + Static IP. 300 MB $207.99 · 500 MB $210.99 · 1000 MB $222.99. “Quote this plan” puts each add-on in the Cart as its own line.`,
+      `<b>Liberty Business in a Box · Safety Connection</b>: 2P + FortiWiFi/FortiGate + FortiExtender 101G (respaldo móvil, hasta 300 Mbps) + WAN & MSS + SIM Card + IP estático. 300 MB $207.99 · 500 MB $210.99 · 1000 MB $222.99. “Cotizar este plan” pone cada add-on en la Cotización como su propia línea.`),
       actions:[act('See Safety Connection','Ver Safety Connection', ()=>{ state.soho = Object.assign(state.soho||{tech:'HFC',term:36,fmc:false}, {product:'BIAB'}); go('planes'); })], kb:'Liberty Business in a Box Safety Connection'})),
     I(['contrato','contract','soho contract','solicitud','pdf','propuesta','proposal'], ()=>({html:atlasT(
       `In the <b>Cart</b>: “Generate Proposal” or “Download PDF” for the proposal, and “Go to SOHO Contract” for the auto-filled contract.`,
