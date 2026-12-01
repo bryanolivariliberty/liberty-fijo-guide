@@ -75,7 +75,8 @@ function buildShell(){
     {id:'vsclaro',   icon:'lto',      label:t('tab.vsclaro')},
     {id:'addons',    icon:'addons',   label:t('tab.addons')},
     {id:'promos',    icon:'promos',   label:t('tab.promos')},
-    {id:'proposal',  icon:'proposal', label:t('tab.proposal')}
+    {id:'offers', icon:'trend', label:(lang==='es' ? 'Asistente de ofertas' : 'Offer Assistant')},
+      {id:'proposal',  icon:'proposal', label:t('tab.proposal')}
   ];
   $('#tabs-nav').innerHTML = tabs.map(tb=>`
     <button class="tab-btn ${state.tab===tb.id?'active':''}" data-tab="${tb.id}">
