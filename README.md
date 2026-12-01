@@ -1,4 +1,9 @@
-# Liberty Business — B2B Fijo Sales Tool
+# Liberty Business — B2B Fijo Sales Tool · UAT
+
+> **UAT build.** Copy of `liberty-fijo-guide` for user acceptance testing. It adds
+> the **How to Use** workflow and the **Sales Flow** (Deal Room) from the Business
+> Mix Sales Tool. Do not share this URL with reps outside the UAT group. Changes
+> that pass UAT get copied to the production repo file by file (see *What's new in UAT*).
 
 Internal sales tool for the Liberty Communications of Puerto Rico B2B team
 (fixed services — SOHO & SMB).
@@ -12,6 +17,43 @@ An interactive rate and services guide, bilingual (ES/EN), including:
 - Promotions (competitor penalty payment, customer referrals)
 - 8-step quote builder that produces a branded proposal PDF
 - **Auto-filled SOHO contract** ("Solicitud de Servicio") — see below
+
+## What's new in UAT
+| File | Change |
+|---|---|
+| `js/salesflow.js` | **New.** Sales Flow (Discover → Build the offer → AIM objections → Close), Customer Brief, pitch builder, deal summary, and the How to Use workflow. |
+| `css/salesflow.css` | **New.** All styles scoped under `.sf`, so nothing else in the tool changes. |
+| `guide-fijo.html` | Loads the two new files + Manrope/Public Sans/IBM Plex Mono fonts; adds the `pane-flow` section and the `sf-howto` block; orange **UAT** pill in the header. |
+| `js/app.js` | Adds the *Flujo de Venta / Sales Flow* tab, calls `sfRenderAll()` in `renderAll()`, refreshes the flow when its tab opens. |
+| `js/i18n.js` | Adds `tab.flow` (ES/EN). |
+
+UAT round 2 (Oct 2026):
+- Tabs: *Oferta Limitada* and *Especiales* removed (panes deleted; `renderLTOTab`/`renderSpecialsTab`
+  stay in `js/app.js` unused, and LTO prices still live in the Proposal's price step).
+  *Planes* renamed *Nuestros Planes / Our Plans*. A stored `lf-tab` of `lto`/`especiales` falls back to Our Plans.
+- Header: eyebrow removed (title only) + **Mobile Sales Tool** button → mobile UAT (new tab).
+- Sales Flow step 2 now has a quote builder (technology → speed → bundle + voice lines → price type)
+  that writes `state.prop` with the Proposal's own rules, so both tabs show one quote. The Liberty
+  fixed price follows the quote live; typing over it pauses the sync until *Re-sync*.
+- Brief name/company ↔ Proposal customer, both directions. A bar on top of Proposal links back to the flow.
+- `js/renderers.js`: *Quote this plan* on 2P/3P now defaults to 1 included voice line (it used to land at 0).
+
+UAT round 3 — branding aligned with the Mobile Sales Tool:
+- `css/brand-mobile.css` (new, loaded last): Mobile palette (#0071CE / #FF5300 / #f1f5fb), Poppins +
+  Barlow Semi Condensed, dark rounded header with the blue→orange underline, full-color logo,
+  orange language toggle, icon-over-label card tabs. Wording, tabs and behavior unchanged.
+  Delete the file and its `<link>` to revert.
+- Tabs stay **sticky at the top** on phones (the Mobile tool uses a bottom bar; this one does not).
+  The header scrolls away; the active tab auto-scrolls into view on narrow screens.
+
+How the Sales Flow connects to the Fijo tool:
+- **Build the offer** reads the live quote from **Cotización** (`state.prop`, `propGetTotal()`).
+  *Usar total de la Cotización Fijo* puts the bundle price on the Internet row and
+  marks Voz/Video as included, the same convention `js/contract.js` uses.
+- The mobile row stays rep-typed, for FMC deals.
+- **Ir a Cotización** carries the brief's customer name/company into the quote if those fields are empty.
+- Not ported (mobile-only): competitor price book, Libby AI drawer, device offers, mobile cart.
+- Sales Flow state lives in memory only; a page reload clears the brief.
 
 ## File layout
 ```
@@ -71,8 +113,8 @@ Things worth knowing before you change it:
   territory…) are captured by the optional form in step 8.
 
 ## Deploying updates
-Repo: `github.com/girald25/liberty-fijo-guide` (private) → Vercel auto-deploys
-`main` in ~30 seconds.
+UAT repo: `github.com/bryanolivariliberty/liberty-fijo-guide-uat` → Vercel project
+`liberty-fijo-guide-uat` auto-deploys `main`. Production stays on `liberty-fijo-guide`.
 
 Deploys are done through GitHub's web uploader (**Add file → Upload files**),
 so keep every file **flat inside its existing folder**. The web uploader cannot
