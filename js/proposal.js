@@ -47,11 +47,18 @@ const CONTRACT_TERMS = [
 // LTO variants → the columns they read in COAX_LTO / FTTX_LTO. Same three columns
 // the LTO tab already shows, so the quote and the rate table can't disagree.
 const LTO_COLS = {
-  'lto-list': {p2:'l2p',  p3:'l3p',  es:'LTO · Precio de Lista', en:'LTO · List Price'},
-  'lto-lead': {p2:'ld2p', p3:'ld3p', es:'LTO · Lead Offer',      en:'LTO · Lead Offer'},
-  'lto-fmc':  {p2:'f2p',  p3:'f3p',  es:'LTO · FMC',             en:'LTO · FMC'},
-  'lto':      {p2:'f2p',  p3:'f3p',  es:'LTO · FMC',             en:'LTO · FMC'}   // legacy
+  'lto-list': {p2:'l2p',  p3:'l3p',  p3u:'l3u',  es:'LTO · Precio de Lista', en:'LTO · List Price'},
+  'lto-lead': {p2:'ld2p', p3:'ld3p', p3u:'ld3u', es:'LTO · Lead Offer',      en:'LTO · Lead Offer'},
+  'lto-fmc':  {p2:'f2p',  p3:'f3p',  p3u:'f3u',  es:'LTO · FMC',             en:'LTO · FMC'},
+  'lto':      {p2:'f2p',  p3:'f3p',  p3u:'f3u',  es:'LTO · FMC',             en:'LTO · FMC'}   // legacy
 };
+// LTO price for a bundle: 2P → p2 column; 3P Ultimate → its own column (p3u);
+// other 3P → p3 column. null when the row has no price for it.
+function ltoPrice(row, cols, bundle){
+  if (!row || !cols || !bundle) return null;
+  const col = bundle==='p2' ? cols.p2 : bundle==='p3u' ? cols.p3u : bundle.indexOf('p3')===0 ? cols.p3 : null;
+  return col && row[col] != null ? row[col] : null;
+}
 
 // Short name for a price type — used by the stepper, the sidebar and the proposal
 // PDF, all of which are width-constrained. The SOHO contract spells it out in full
@@ -128,7 +135,7 @@ function propBundlePrice(plan, priceType, bundle){
       return src?.[bundle] ?? null;
     }
     const cols = LTO_COLS[priceType] || LTO_COLS['lto'];
-    return bundle==='p2' ? row[cols.p2] : bundle.startsWith('p3') ? row[cols.p3] : null;
+    return ltoPrice(row, cols, bundle);
   }
   const src = priceType==='promo' && plan.promo ? plan.promo : plan.list;
   return src?.[bundle] ?? null;
@@ -355,7 +362,7 @@ function propStepPrice(){
     return {
       id,
       name: isEs ? c.es.replace('LTO · ','') : c.en.replace('LTO · ',''),
-      val:  ltoRow ? (b==='p2' ? ltoRow[c.p2] : b.startsWith('p3') ? ltoRow[c.p3] : null) : null
+      val:  ltoPrice(ltoRow, c, b)
     };
   });
   const anyLto = ltoVariants.some(v=>v.val != null);
