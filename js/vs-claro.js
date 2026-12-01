@@ -19,13 +19,13 @@ function renderVsClaro(){
   const wins = es ? [
     ['📡','Cobertura en más del 90% de la isla','En dos opciones de conectividad: HFC y FTTx. Pregunte la dirección y confirme servicio antes de cotizar.'],
     ['🏆','Ofertas líderes en 500 MB y 1 GB','En 3P (Internet + Video EDP + Telefonía) Liberty está por debajo de Claro en 500–600 MB y en 1 GB.'],
-    ['🔗','FMC: más ahorro al combinar','Con un móvil B2B activo, el 2P baja a $60.99 (500 MB) y $62.99 (1 GB), y FMC Double Bandwidth duplica la velocidad.'],
-    ['🛡️','Respaldo cuando más importa','Liberty Business Ongoing añade conectividad redundante donde el cliente tiene una conexión eléctrica alterna. Safety Connection incluye respaldo LTE con FortiExtender.']
+    ['🔗','FMC: más ahorro al combinar','Con un móvil B2B activo, FMC Double Bandwidth duplica la velocidad del internet.'],
+    ['🛡️','Respaldo cuando más importa','Liberty Business Ongoing añade conectividad redundante donde el cliente tiene una conexión eléctrica alterna. Safety Connection incluye respaldo móvil con FortiExtender.']
   ] : [
     ['📡','Coverage over 90% of the island','On two connectivity options: HFC and FTTx. Ask for the address and confirm service before you quote.'],
     ['🏆','Leading offers at 500 MB and 1 GB','On 3P (Internet + EDP Video + Phone) Liberty is below Claro at 500–600 MB and at 1 GB.'],
-    ['🔗','FMC: more savings when you combine','With an active B2B mobile line, 2P drops to $60.99 (500 MB) and $62.99 (1 GB), and FMC Double Bandwidth doubles the speed.'],
-    ['🛡️','Backup when it matters most','Liberty Business Ongoing adds redundant connectivity where the customer has an alternate power connection. Safety Connection includes LTE backup with FortiExtender.']
+    ['🔗','FMC: more savings when you combine','With an active B2B mobile line, FMC Double Bandwidth doubles the internet speed.'],
+    ['🛡️','Backup when it matters most','Liberty Business Ongoing adds redundant connectivity where the customer has an alternate power connection. Safety Connection includes mobile backup with FortiExtender.']
   ];
   el.innerHTML = `
     <div class="page-head"><div class="page-head-left">
@@ -55,8 +55,8 @@ function renderVsClaro(){
     <div class="vs-wins">${wins.map(w=>`<div class="vs-win"><i>${w[0]}</i><b>${w[1]}</b><p>${w[2]}</p></div>`).join('')}</div>
 
     <div class="vs-caution"><b>${es?'Precaución honesta':'Honest caution'}:</b> ${es
-      ? 'En 2P (Internet + Telefonía) Claro está más bajo: $50.00 vs $67.99 en 500–600 MB y $55.00 vs $84.99 en 1 GB — incluso con FMC (60.99 / 62.99). No diga "más barato" en 2P. Hable de cobertura, 3P, FMC y respaldo, y deje que la comparación con la factura decida. Claro también tiene fibra hasta 1,000 megas en más de 730,000 hogares y comercios: no diga "más rápido" ni "Claro no tiene fibra".'
-      : 'On 2P (Internet + Phone) Claro is lower: $50.00 vs $67.99 at 500–600 MB and $55.00 vs $84.99 at 1 GB — even with FMC (60.99 / 62.99). Don\u2019t say "cheaper" on 2P. Lead with coverage, 3P, FMC and backup, and let the bill comparison decide. Claro also has fiber up to 1,000 Mbps in 730,000+ homes and businesses: don\u2019t say "faster" or "Claro has no fiber".'}
+      ? 'En 2P (Internet + Telefonía) Claro está más bajo: $50.00 vs $67.99 en 500–600 MB y $55.00 vs $84.99 en 1 GB. No diga "más barato" en 2P. Hable de cobertura, 3P, FMC y respaldo, y deje que la comparación con la factura decida. Claro también tiene fibra hasta 1,000 megas en más de 730,000 hogares y comercios: no diga "más rápido" ni "Claro no tiene fibra".'
+      : 'On 2P (Internet + Phone) Claro is lower: $50.00 vs $67.99 at 500–600 MB and $55.00 vs $84.99 at 1 GB. Don\u2019t say "cheaper" on 2P. Lead with coverage, 3P, FMC and backup, and let the bill comparison decide. Claro also has fiber up to 1,000 Mbps in 730,000+ homes and businesses: don\u2019t say "faster" or "Claro has no fiber".'}
       <div class="vs-src">${es?'Fuente sobre Claro':'Source on Claro'}: <a href="https://www.metro.pr/noticias/2026/05/26/claro-y-camara-de-comercio-del-sur-impulsaran-la-transformacion-digital-de-las-pymes/" target="_blank" rel="noopener">Metro Puerto Rico, 26 may 2026</a></div>
     </div>
 
