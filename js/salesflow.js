@@ -759,7 +759,7 @@ function sfQuoteBuilderHtml(){
     const sp = p.speed, b = p.bundle;
     const ltoRows = (sp.tech==='FTTx'||sp.tech==='FTTx15') ? FTTX_LTO : COAX_LTO;
     const ltoRow = ltoRows.find(r=>r.speed===sp.speed);
-    const ltoVal = id => ltoRow ? (b==='p2' ? ltoRow[LTO_COLS[id].p2] : b.indexOf('p3')===0 ? ltoRow[LTO_COLS[id].p3] : null) : null;
+    const ltoVal = id => ltoPrice(ltoRow, LTO_COLS[id], b);
     const opts = [
       {id:'list', name:es?'Precio Lista':'List Price', val:sp.list?.[b]},
       {id:'promo', name:'Promo', val:sp.promo?.[b]},
