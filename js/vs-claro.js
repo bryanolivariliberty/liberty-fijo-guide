@@ -18,12 +18,12 @@ function renderVsClaro(){
   };
   const wins = es ? [
     ['📡','Cobertura en más del 90% de la isla','En dos opciones de conectividad: HFC y FTTx. Pregunte la dirección y confirme servicio antes de cotizar.'],
-    ['🏆','Ofertas líderes en 500 MB y 1 GB','En 3P (Internet + Video EDP + Telefonía) Liberty está por debajo de Claro en 500–600 MB y en 1 GB.'],
+    ['🏆','Ofertas líderes en 500 MB y 1 GB','En 3P (Internet + Video EDP + Telefonía) Liberty está por debajo de Claro en 500–600 MB y en 1 GB. En la promo navideña, también en 2P 1 GB ($54.99).'],
     ['🔗','FMC: más ahorro al combinar','Con un móvil B2B activo, FMC Double Bandwidth duplica la velocidad del internet.'],
     ['🛡️','Respaldo cuando más importa','Liberty Business Ongoing añade conectividad redundante donde el cliente tiene una conexión eléctrica alterna. Safety Connection incluye respaldo móvil con FortiExtender.']
   ] : [
     ['📡','Coverage over 90% of the island','On two connectivity options: HFC and FTTx. Ask for the address and confirm service before you quote.'],
-    ['🏆','Leading offers at 500 MB and 1 GB','On 3P (Internet + EDP Video + Phone) Liberty is below Claro at 500–600 MB and at 1 GB.'],
+    ['🏆','Leading offers at 500 MB and 1 GB','On 3P (Internet + EDP Video + Phone) Liberty is below Claro at 500–600 MB and at 1 GB. With the holiday promo, also on 2P 1 GB ($54.99).'],
     ['🔗','FMC: more savings when you combine','With an active B2B mobile line, FMC Double Bandwidth doubles the internet speed.'],
     ['🛡️','Backup when it matters most','Liberty Business Ongoing adds redundant connectivity where the customer has an alternate power connection. Safety Connection includes mobile backup with FortiExtender.']
   ];
@@ -55,8 +55,8 @@ function renderVsClaro(){
     <div class="vs-wins">${wins.map(w=>`<div class="vs-win"><i>${w[0]}</i><b>${w[1]}</b><p>${w[2]}</p></div>`).join('')}</div>
 
     <div class="vs-caution"><b>${es?'Precaución honesta':'Honest caution'}:</b> ${es
-      ? 'En 2P (Internet + Telefonía) Claro está más bajo: $50.00 vs $67.99 en 500–600 MB y $55.00 vs $84.99 en 1 GB. No diga "más barato" en 2P. Hable de cobertura, 3P, FMC y respaldo, y deje que la comparación con la factura decida. Claro también tiene fibra hasta 1,000 megas en más de 730,000 hogares y comercios: no diga "más rápido" ni "Claro no tiene fibra".'
-      : 'On 2P (Internet + Phone) Claro is lower: $50.00 vs $67.99 at 500–600 MB and $55.00 vs $84.99 at 1 GB. Don\u2019t say "cheaper" on 2P. Lead with coverage, 3P, FMC and backup, and let the bill comparison decide. Claro also has fiber up to 1,000 Mbps in 730,000+ homes and businesses: don\u2019t say "faster" or "Claro has no fiber".'}
+      ? 'En 2P (Internet + Telefonía) 500–600 MB Claro está más bajo: $50.00 vs $67.99. En 2P 1 GB, con la promo navideña, Liberty queda en $54.99 vs $55.00 de Claro: casi igual, así que no lo venda solo por precio. No diga "más barato" en 2P 500 MB. Hable de cobertura, 3P, FMC y respaldo, y deje que la comparación con la factura decida. Claro también tiene fibra hasta 1,000 megas en más de 730,000 hogares y comercios: no diga "más rápido" ni "Claro no tiene fibra".'
+      : 'On 2P (Internet + Phone) 500–600 MB Claro is lower: $50.00 vs $67.99. On 2P 1 GB, with the holiday promo, Liberty is $54.99 vs Claro\u2019s $55.00: about even, so don\u2019t sell it on price alone. Don\u2019t say "cheaper" on 2P 500 MB. Lead with coverage, 3P, FMC and backup, and let the bill comparison decide. Claro also has fiber up to 1,000 Mbps in 730,000+ homes and businesses: don\u2019t say "faster" or "Claro has no fiber".'}
       <div class="vs-src">${es?'Fuente sobre Claro':'Source on Claro'}: <a href="https://www.metro.pr/noticias/2026/05/26/claro-y-camara-de-comercio-del-sur-impulsaran-la-transformacion-digital-de-las-pymes/" target="_blank" rel="noopener">Metro Puerto Rico, 26 may 2026</a></div>
     </div>
 
