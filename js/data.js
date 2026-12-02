@@ -1,6 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // LIBERTY BUSINESS — DATA
-// Last updated: 2026-08-28 — sub-500 Mbps tiers retired (business decision).
+// Last updated: 2026-12-02 — Holiday promo: 2P 1 GB at $54.99 (regular $84.99).
+// Previous: 2026-08-28 — sub-500 Mbps tiers retired (business decision).
 // Previous: LTO 3P prices +$2.00 (Lead & FMC) · 500/30 & 500/500 added
 // ═══════════════════════════════════════════════════════════════════════════
 const COAX = [
@@ -92,6 +93,8 @@ const COAX_OFFER = COAX.filter(p=>!p.fmcOnly);
 const FTTX_OFFER = FTTX.filter(p=>!p.fmcOnly);
 
 // ── LTO PRICING ─────────────────────────────────────────────────────────────
+// 2026-12-02: HOLIDAY PROMO — 1G ld2p 84.99→54.99 (2P 1 GB Lead Offer). To end the promo, set it back to 84.99
+//             here (COAX_LTO and FTTX_LTO) and in SOHO_OFFERS 2p-1g / VS_CLARO.
 // 2026-11-17: ld3u / f3u = 3P Ultimate ATL ($99.99 · $109.99, same with or without FMC)
 // Change log: ld3p and f3p (3P Lead Offer & FMC) +$2.00 on 500/30 and 1G tiers
 // ─────────────────────────────────────────────────────────────────────────────
@@ -105,7 +108,7 @@ const COAX_LTO = [
   // 3P: ld3p 74.49→76.49 · f3p 74.49→76.49 (+$2.00)
   {speed:'500/30', tech:'',         voip:4, l2p:296.99,l3p:151.49,ld2p:67.99,ld3p:76.49,f2p:60.99,f3p:76.49,ld3u:99.99,f3u:99.99},
   // 3P: ld3p 79.49→81.49 · f3p 79.49→81.49 (+$2.00)
-  {speed:'1G/30',  tech:'Docsis3.1',voip:4, l2p:366.99,l3p:391.49,ld2p:84.99,ld3p:81.49,f2p:62.99,f3p:81.49,ld3u:109.99,f3u:109.99}
+  {speed:'1G/30',  tech:'Docsis3.1',voip:4, l2p:366.99,l3p:391.49,ld2p:54.99,ld3p:81.49,f2p:62.99,f3p:81.49,ld3u:109.99,f3u:109.99}
 ];
 
 const FTTX_LTO = [
@@ -118,7 +121,7 @@ const FTTX_LTO = [
   // 3P: ld3p 74.49→76.49 · f3p 74.49→76.49 (+$2.00)
   {speed:'500/500',voip:2, l2p:296.99,l3p:151.49,ld2p:67.99,ld3p:76.49,f2p:60.99,f3p:76.49,ld3u:99.99,f3u:99.99},
   // 3P: ld3p 79.49→81.49 · f3p 79.49→81.49 (+$2.00)
-  {speed:'1G/1G',  voip:2, l2p:366.99,l3p:391.49,ld2p:84.99,ld3p:81.49,f2p:62.99,f3p:81.49,ld3u:109.99,f3u:109.99}
+  {speed:'1G/1G',  voip:2, l2p:366.99,l3p:391.49,ld2p:54.99,ld3p:81.49,f2p:62.99,f3p:81.49,ld3u:109.99,f3u:109.99}
 ];
 
 const ADDONS = [
@@ -166,12 +169,13 @@ const HARDWARE = [
 // the Cart total always equals `mrr` — verified for every offer and technology.
 // ═══════════════════════════════════════════════════════════════════════════
 const SOHO_OFFERS = [
+  // 2026-12-02 — Holiday promo: 2P 1 GB at $54.99 (regular $84.99). `promo` adds the tag and the regular price on the card.
   // 2026-11-17 — ATL offers only (business list "Ofertas ATL"): 2P and 3P at 500 MB and 1 GB.
   // Removed: 1P (600 MB list, 1 GB FMC), 2P FMC prices, all 600 MB plans.
   // Added: 3P Ultimate 500 MB / 1 GB (SoHo codes request: T7U53/K7UDD, T7UG1/K7UG1; no discount code).
   {id:'2p-500',      svc:'2P', bw:'500MB', fmc:'no',   video:null, mrr:67.99,  bill:{HFC:'T6U5C', FTTx:'K6U5C'}, discAmt:229,  disc:{24:'82292',36:'82293'},
    quote:{speed:'500', bundle:'p2', price:'lto-lead'}},
-  {id:'2p-1g',       svc:'2P', bw:'1GB',   fmc:'no',   video:null, mrr:84.99,  bill:{HFC:'T61GB', FTTx:'K6UDC'}, discAmt:282,  disc:{24:'82822',36:'82823'},
+  {id:'2p-1g',       svc:'2P', bw:'1GB',   fmc:'no',   video:null, mrr:54.99,  promo:{regular:84.99, en:'Holiday promo', es:'Promo navideña'}, bill:{HFC:'T61GB', FTTx:'K6UDC'}, discAmt:282,  disc:{24:'82822',36:'82823'},
    quote:{speed:'1G', bundle:'p2', price:'lto-lead'}},
   {id:'3p-edp-500',  svc:'3P', bw:'500MB', fmc:'both', video:'Español De Primera', mrr:76.49, bill:{HFC:'T7EDH', FTTx:'K7EDI'}, discAmt:77, disc:{24:'80772',36:'80773'},
    quote:{speed:'500', bundle:'p3e', price:'lto-lead'}},
@@ -200,7 +204,7 @@ const BIAB_SAFETY = [
 // ═══════════════════════════════════════════════════════════════════════════
 const VS_CLARO = [
   {svc:'2P', en:'2P Internet + Phone · 500–600 MB',            es:'2P Internet + Telefonía · 500–600 MB',            lib:67.99, libNote:'500 MB', claro:50.00, claroNote:'600 MB'},
-  {svc:'2P', en:'2P Internet + Phone · 1000 MB',               es:'2P Internet + Telefonía · 1000 MB',               lib:84.99, libNote:'',       claro:55.00, claroNote:''},
+  {svc:'2P', en:'2P Internet + Phone · 1000 MB',               es:'2P Internet + Telefonía · 1000 MB',               lib:54.99, libNote:'promo',       claro:55.00, claroNote:''},
   {svc:'3P', en:'3P Internet + Video (EDP) + Phone · 300 MB',   es:'3P Internet + Video (EDP) + Telefonía · 300 MB',   lib:null,  libNote:'',       claro:67.99, claroNote:''},
   {svc:'3P', en:'3P Internet + Video (EDP) + Phone · 500–600 MB',es:'3P Internet + Video (EDP) + Telefonía · 500–600 MB',lib:76.49, libNote:'500 MB', claro:77.99, claroNote:'600 MB'},
   {svc:'3P', en:'3P Internet + Video (EDP) + Phone · 1000 MB',  es:'3P Internet + Video (EDP) + Telefonía · 1000 MB',  lib:81.49, libNote:'',       claro:82.99, claroNote:''},
