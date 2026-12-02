@@ -157,6 +157,7 @@ function renderSpeedCards(product){
     if(o.fmc==='yes') badge = exact ? `<span class="soho-tag fmc">${es?'Precio FMC':'FMC price'}</span>` : `<span class="soho-tag warn">${es?'Requiere FMC':'Requires FMC'}</span>`;
     else if(o.fmc==='both') badge = `<span class="soho-tag fmc">${es?'Igual con o sin FMC':'Same with or without FMC'}</span>`;
     else if(S.fmc && !exact) badge = `<span class="soho-tag muted">${es?'Sin precio FMC':'No FMC price'}</span>`;
+    if(o.promo) badge = `<span class="soho-tag" style="background:#FFEDE3;color:#B33A00;border-color:#FF5300">🎄 ${es?o.promo.es:o.promo.en}</span>` + badge;
     const other = g.variants.filter(v=>v!==o)[0];
     const otherLine = other ? `<div class="sp-alt">${other.fmc==='yes'?(es?'Con FMC':'With FMC'):(es?'Sin FMC':'Without FMC')}: <b>${fmt(other.mrr)}</b>/${mo}</div>` : '';
     const codes = `${es?'Facturación':'Billing'}: ${bill}${disc?` · ${es?'Descuento':'Discount'}: ${disc}`:''}`;
@@ -166,7 +167,8 @@ function renderSpeedCards(product){
       <div class="soho-name">${sohoSvcName(o, es)}${o.video?` · ${o.video}`:''}</div>
       <div class="soho-price"><b>${fmt(o.mrr)}</b><small>/${mo}</small></div>
       <div class="soho-sub">${save ? `${es?'Lista':'List'} <s>${fmt(lp)}</s> · <span class="soho-save">${es?'Ahorra':'Save'} ${fmt(save)}</span>` : (o.quote.price==='list'?(es?'Precio de lista':'List price'):'&nbsp;')}</div>
-      ${otherLine}
+      ${o.promo ? `<div class="sp-alt">${es?'Precio regular':'Regular price'}: <s>${fmt(o.promo.regular)}</s>/${mo} · ${es?'confirme el código de descuento de la promo en el sistema':'confirm the promo discount code in the system'}</div>` : ''}
+        ${otherLine}
       <div class="soho-codes">
         <div><span>${es?'Código de facturación':'Billing code'} · ${S.tech}</span><code>${bill}</code></div>
         <div><span>${es?'Código de descuento':'Discount code'} · ${S.term} ${es?'meses':'mo'}</span><code>${disc || (es?'No aplica':'N/A')}</code></div>
