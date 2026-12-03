@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // HELPERS
 // ═══════════════════════════════════════════════════════════════════════════
-const fmt = n => (n==null||n===undefined) ? '—' : '$'+n.toFixed(2);
+const fmt = n => (n==null||n===undefined) ? '—' : (n<0 ? '-$'+Math.abs(n).toFixed(2) : '$'+n.toFixed(2));
 const $ = sel => document.querySelector(sel);
 const $$ = sel => Array.from(document.querySelectorAll(sel));
 
