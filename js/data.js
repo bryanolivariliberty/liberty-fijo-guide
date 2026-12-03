@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // LIBERTY BUSINESS — DATA
-// Last updated: 2026-12-02 — Holiday promo: 2P 1 GB at $54.99 (regular $84.99).
+// Last updated: 2026-12-02 — Holiday promo: 2P 1 GB at $54.99 (regular $84.99) and 2P 300 MB at $47.99.
 // Previous: 2026-08-28 — sub-500 Mbps tiers retired (business decision).
 // Previous: LTO 3P prices +$2.00 (Lead & FMC) · 500/30 & 500/500 added
 // ═══════════════════════════════════════════════════════════════════════════
@@ -15,6 +15,12 @@ const COAX = [
     list:{p1:91.99,  p2:96.99,  p3b:null,  p3e:123.49, p3u:171.49},
     promo:{p1:71.99, p2:76.99,  p3b:null,  p3e:101.49, p3u:149.49}},
   ─────────────────────────────────────────────────────────────── */
+  // ── 300/30 — HOLIDAY PROMO ONLY (2026-12-02): 2P 300 MB at $47.99, package T6U33
+  // (Planes SOHO 2027, BRE / D2D). promoOnly keeps it out of the regular plan lists;
+  // only the "2P 300 MB" card in Our Plans quotes it. Remove this row when the promo ends.
+  { tier:'Promo', speed:'300/30', fmc:null,    tech:'COAX', voip:3, promoOnly:true,
+    list:{p1:null,   p2:47.99,  p3b:null,  p3e:null,   p3u:null  },
+    promo:{p1:null,  p2:47.99,  p3b:null,  p3e:null,   p3u:null  }},
   // 350/30 — NOT offered standalone (below 500). Kept only as the base row
   // that feeds the 700/30 FMC offer, which sells at 700 Mbps. fmcOnly hides it.
   { tier:'Retention', speed:'350/30', fmc:'700/30',tech:'COAX', voip:4, fmcOnly:true,
@@ -51,6 +57,12 @@ const FTTX = [
     list:{p1:91.99,  p2:96.99,  p3b:null,  p3e:123.49, p3u:171.49},
     promo:{p1:71.99, p2:76.99,  p3b:null,  p3e:101.49, p3u:149.49}},
   ─────────────────────────────────────────────────────────────── */
+  // ── 300/300 — HOLIDAY PROMO ONLY (2026-12-02): 2P 300 MB at $47.99, package K6U30
+  // (Planes SOHO 2027, BRE / D2D). promoOnly keeps it out of the regular plan lists;
+  // only the "2P 300 MB" card in Our Plans quotes it. Remove this row when the promo ends.
+  { tier:'Promo', speed:'300/300',   fmc:null,      tech:'FTTx',   voip:2, promoOnly:true,
+    list:{p1:null,   p2:47.99,  p3b:null,  p3e:null,   p3u:null  },
+    promo:{p1:null,  p2:47.99,  p3b:null,  p3e:null,   p3u:null  }},
   // 350/350 — NOT offered standalone (below 500). Base row for the 700/700 FMC
   // offer only. fmcOnly hides it from the Plans, Specials and quote-builder lists.
   { tier:'Retention', speed:'350/350',   fmc:'700/700', tech:'FTTx',   voip:2, fmcOnly:true,
@@ -87,10 +99,11 @@ const FMC_PLANS = [
 // ── OFFERABLE PLANS ─────────────────────────────────────────────────────────
 // Everything the rep can actually sell. Excludes rows flagged fmcOnly, which
 // exist only to feed FMC_PLANS (2026-08-28: 350/30 and 350/350, whose FMC
-// offers are 700/30 and 700/700 — above the 500 Mbps floor).
+// offers are 700/30 and 700/700 — above the 500 Mbps floor), and rows flagged
+// promoOnly (2026-12-02: 300/30 and 300/300, quoted only from their promo card).
 // Use these, not COAX / FTTX, anywhere a plan list is shown to a rep.
-const COAX_OFFER = COAX.filter(p=>!p.fmcOnly);
-const FTTX_OFFER = FTTX.filter(p=>!p.fmcOnly);
+const COAX_OFFER = COAX.filter(p=>!p.fmcOnly && !p.promoOnly);
+const FTTX_OFFER = FTTX.filter(p=>!p.fmcOnly && !p.promoOnly);
 
 // ── LTO PRICING ─────────────────────────────────────────────────────────────
 // 2026-12-02: HOLIDAY PROMO — 1G ld2p 84.99→54.99 (2P 1 GB Lead Offer). To end the promo, set it back to 84.99
@@ -169,10 +182,14 @@ const HARDWARE = [
 // the Cart total always equals `mrr` — verified for every offer and technology.
 // ═══════════════════════════════════════════════════════════════════════════
 const SOHO_OFFERS = [
-  // 2026-12-02 — Holiday promo: 2P 1 GB at $54.99 (regular $84.99). `promo` adds the tag and the regular price on the card.
+  // 2026-12-02 — Holiday promo: 2P 300 MB at $47.99 (packages T6U33 / K6U30, no discount code,
+  //   from "Planes SOHO 2027" BRE / D2D) and 2P 1 GB at $54.99 (regular $84.99).
+  //   `promo` adds the tag on the card (and the regular price when `regular` is set).
   // 2026-11-17 — ATL offers only (business list "Ofertas ATL"): 2P and 3P at 500 MB and 1 GB.
   // Removed: 1P (600 MB list, 1 GB FMC), 2P FMC prices, all 600 MB plans.
   // Added: 3P Ultimate 500 MB / 1 GB (SoHo codes request: T7U53/K7UDD, T7UG1/K7UG1; no discount code).
+  {id:'2p-300',      svc:'2P', bw:'300MB', fmc:'no',   video:null, mrr:47.99,  promo:{en:'Holiday promo', es:'Promo navideña'}, bill:{HFC:'T6U33', FTTx:'K6U30'}, discAmt:null, disc:null,
+   quote:{speed:'300', bundle:'p2', price:'promo'}},
   {id:'2p-500',      svc:'2P', bw:'500MB', fmc:'no',   video:null, mrr:67.99,  bill:{HFC:'T6U5C', FTTx:'K6U5C'}, discAmt:229,  disc:{24:'82292',36:'82293'},
    quote:{speed:'500', bundle:'p2', price:'lto-lead'}},
   {id:'2p-1g',       svc:'2P', bw:'1GB',   fmc:'no',   video:null, mrr:54.99,  promo:{regular:84.99, en:'Holiday promo', es:'Promo navideña'}, bill:{HFC:'T61GB', FTTx:'K6UDC'}, discAmt:282,  disc:{24:'82822',36:'82823'},
