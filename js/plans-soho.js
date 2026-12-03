@@ -169,6 +169,7 @@ function renderSpeedCards(product){
       <div class="soho-price"><b>${fmt(o.mrr)}</b><small>/${mo}</small></div>
       <div class="soho-sub">${save ? `${es?'Lista':'List'} <s>${fmt(lp)}</s> · <span class="soho-save">${es?'Ahorra':'Save'} ${fmt(save)}</span>` : (o.quote.price==='list'?(es?'Precio de lista':'List price'):'&nbsp;')}</div>
       ${o.promo && o.promo.regular ? `<div class="sp-alt">${es?'Precio regular':'Regular price'}: <s>${fmt(o.promo.regular)}</s>/${mo} · ${es?'confirme el código de descuento de la promo en el sistema':'confirm the promo discount code in the system'}</div>` : ''}
+      ${o.promo && o.promo.incl ? `<div class="sp-alt">🛡️ ${es?o.promo.incl.es:o.promo.incl.en}</div>` : ''}
         ${otherLine}
       <div class="soho-codes">
         <div><span>${es?'Código de facturación':'Billing code'} · ${S.tech}</span><code>${bill}</code></div>
@@ -219,3 +220,33 @@ function renderBiabCards(){
       <p>${es?'"Cotizar este plan" pone en la Cotización el 2P y cada add-on como su propia línea, así el total coincide con el precio del paquete.':'"Quote this plan" puts the 2P and each add-on in the Cart as their own lines, so the total matches the bundle price.'}</p>
     </div>`;
 }
+
+// ── Holiday promo (2026-12-03): 2P 1 GB at $54.99 includes Liberty Business Ongoing ──────────
+// Whenever the Cart plan is 2P 1 GB at $54.99 (Lead Offer, HFC or FTTx), add Liberty Business
+// Ongoing (ao1, $20.00) and the −$20.00 holiday adjustment (hardware line adj-hol), so the
+// monthly total stays $54.99. If the plan changes, the adjustment goes away, and so does
+// Liberty Business Ongoing when it was added by the promo (not when the rep picked it).
+// Runs before every Cart total / item list / sidebar render, so every way of building the quote
+// (Our Plans, Cart steps, Sales Flow) gets it, and the proposal PDF and SOHO contract list both lines.
+const LB_HOLIDAY = {price:54.99, bw:/^1G\//, bundle:'p2', addOn:'ao1', adj:'adj-hol'};
+function lbHolidayOn(p){
+  if(!p || !p.speed || p.speed._biab || p.speed._vid2p || p.bundle!==LB_HOLIDAY.bundle || !p.priceType) return false;
+  if(p.tech==='FMC' || !LB_HOLIDAY.bw.test(String(p.speed.speed||''))) return false;
+  const pr = propBundlePrice(p.speed, p.priceType, p.bundle);
+  return pr!=null && Math.abs(pr - LB_HOLIDAY.price) < 0.005;
+}
+function lbHolidaySync(){
+  const p = (typeof state!=='undefined') ? state.prop : null; if(!p || !p.addons || !p.hw) return;
+  if(lbHolidayOn(p)){
+    const a = ADDONS.find(x=>x.id===LB_HOLIDAY.addOn);
+    if(p.addons[LB_HOLIDAY.addOn]==null){ p.addons[LB_HOLIDAY.addOn] = a.price; p._holAddOn = true; }
+    p.hw[LB_HOLIDAY.adj] = HARDWARE.find(x=>x.id===LB_HOLIDAY.adj).price;
+  } else {
+    delete p.hw[LB_HOLIDAY.adj];
+    if(p._holAddOn){ delete p.addons[LB_HOLIDAY.addOn]; delete p._holAddOn; }
+  }
+}
+['propGetTotal','propGetItems','propRenderSidebar','propRender'].forEach(fn=>{
+  const orig = window[fn]; if(typeof orig!=='function') return;
+  window[fn] = function(){ try{ lbHolidaySync(); }catch(e){} return orig.apply(this, arguments); };
+});
