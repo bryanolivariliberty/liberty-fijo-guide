@@ -18,7 +18,7 @@ const SOHO_PRODUCTS = [
   {id:'3P',   icons:['internet','phone','tv'],       en:'3P Internet + Voice + Video',es:'3P Internet + Voz + Video',  subEn:'Adds Español De Primera or Ultimate', subEs:'Añade Español De Primera o Ultimate'},
   {id:'BIAB', icons:['shield'],   en:'Liberty Business in a Box',  es:'Liberty Business in a Box',  subEn:'Safety Connection · Mobile backup',subEs:'Safety Connection · respaldo móvil'}
 ];
-const BW_ORDER = {'500MB':1,'600MB':2,'1GB':3};
+const BW_ORDER = {'300MB':0,'500MB':1,'600MB':2,'1GB':3};
 // FMC switch only when some offer of the product has a separate FMC price
 function sohoHasFmcChoice(product){ return SOHO_OFFERS.some(o=>o.svc===product && o.fmc==='yes'); }
 
@@ -29,8 +29,9 @@ function sohoSvcName(o, es){
 }
 function sohoSpeedRow(bw, tech){
   const coax = tech==='HFC';
-  const key = bw==='500' ? (coax?'500/30':'500/500') : bw==='600' ? (coax?'600/30':'600/600') : (coax?'1G/30':'1G/1G');
-  return (coax ? COAX_OFFER : FTTX_OFFER).find(x=>x.speed===key) || null;
+  const key = bw==='300' ? (coax?'300/30':'300/300') : bw==='500' ? (coax?'500/30':'500/500') : bw==='600' ? (coax?'600/30':'600/600') : (coax?'1G/30':'1G/1G');
+  // promoOnly rows (e.g. 300 MB holiday promo) are not in *_OFFER; only their promo card quotes them
+  return (coax ? COAX_OFFER : FTTX_OFFER).find(x=>x.speed===key) || (coax ? COAX : FTTX).find(x=>x.speed===key && x.promoOnly) || null;
 }
 function sohoListPrice(o, tech){
   if(o.quote.tech==='FMC') return null;
@@ -167,7 +168,7 @@ function renderSpeedCards(product){
       <div class="soho-name">${sohoSvcName(o, es)}${o.video?` · ${o.video}`:''}</div>
       <div class="soho-price"><b>${fmt(o.mrr)}</b><small>/${mo}</small></div>
       <div class="soho-sub">${save ? `${es?'Lista':'List'} <s>${fmt(lp)}</s> · <span class="soho-save">${es?'Ahorra':'Save'} ${fmt(save)}</span>` : (o.quote.price==='list'?(es?'Precio de lista':'List price'):'&nbsp;')}</div>
-      ${o.promo ? `<div class="sp-alt">${es?'Precio regular':'Regular price'}: <s>${fmt(o.promo.regular)}</s>/${mo} · ${es?'confirme el código de descuento de la promo en el sistema':'confirm the promo discount code in the system'}</div>` : ''}
+      ${o.promo && o.promo.regular ? `<div class="sp-alt">${es?'Precio regular':'Regular price'}: <s>${fmt(o.promo.regular)}</s>/${mo} · ${es?'confirme el código de descuento de la promo en el sistema':'confirm the promo discount code in the system'}</div>` : ''}
         ${otherLine}
       <div class="soho-codes">
         <div><span>${es?'Código de facturación':'Billing code'} · ${S.tech}</span><code>${bill}</code></div>
