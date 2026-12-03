@@ -1,6 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // LIBERTY BUSINESS — DATA
-// Last updated: 2026-12-02 — Holiday promo: 2P 1 GB at $54.99 (regular $84.99) and 2P 300 MB at $47.99.
+// Last updated: 2026-12-03 — Holiday promo 2P 1 GB $54.99 now includes Liberty Business Ongoing ($20.00)
+//   with a −$20.00 holiday adjustment (hardware line adj-hol). 2026-12-02: 2P 1 GB $54.99, 2P 300 MB $47.99.
 // Previous: 2026-08-28 — sub-500 Mbps tiers retired (business decision).
 // Previous: LTO 3P prices +$2.00 (Lead & FMC) · 500/30 & 500/500 added
 // ═══════════════════════════════════════════════════════════════════════════
@@ -192,7 +193,7 @@ const SOHO_OFFERS = [
    quote:{speed:'300', bundle:'p2', price:'promo'}},
   {id:'2p-500',      svc:'2P', bw:'500MB', fmc:'no',   video:null, mrr:67.99,  bill:{HFC:'T6U5C', FTTx:'K6U5C'}, discAmt:229,  disc:{24:'82292',36:'82293'},
    quote:{speed:'500', bundle:'p2', price:'lto-lead'}},
-  {id:'2p-1g',       svc:'2P', bw:'1GB',   fmc:'no',   video:null, mrr:54.99,  promo:{regular:84.99, en:'Holiday promo', es:'Promo navideña'}, bill:{HFC:'T61GB', FTTx:'K6UDC'}, discAmt:282,  disc:{24:'82822',36:'82823'},
+  {id:'2p-1g',       svc:'2P', bw:'1GB',   fmc:'no',   video:null, mrr:54.99,  promo:{regular:84.99, en:'Holiday promo', es:'Promo navideña', incl:{en:'Includes Liberty Business Ongoing ($20.00) with a -$20.00 holiday adjustment', es:'Incluye Liberty Business Ongoing ($20.00) con un ajuste de -$20.00 por la promo navideña'}}, bill:{HFC:'T61GB', FTTx:'K6UDC'}, discAmt:282,  disc:{24:'82822',36:'82823'},
    quote:{speed:'1G', bundle:'p2', price:'lto-lead'}},
   {id:'3p-edp-500',  svc:'3P', bw:'500MB', fmc:'both', video:'Español De Primera', mrr:76.49, bill:{HFC:'T7EDH', FTTx:'K7EDI'}, discAmt:77, disc:{24:'80772',36:'80773'},
    quote:{speed:'500', bundle:'p3e', price:'lto-lead'}},
@@ -237,7 +238,10 @@ HARDWARE.push(
   {id:'bx-f50', name:'Forti WiFi 50G + FEX-101G', sub:'Liberty Business in a Box · Safety Connection', price:50.00, biab:true},
   {id:'bx-wan', name:'WAN & MSS',                 sub:'Liberty Business in a Box · Safety Connection', price:70.00, biab:true},
   {id:'bx-sim', name:'SIM Card (Mobile backup)',   sub:'Liberty Business in a Box · Safety Connection', price:20.00, biab:true},
-  {id:'bx-ip',  name:'Static IP',                 sub:'Liberty Business in a Box · Safety Connection', price:20.00, biab:true}
+  {id:'bx-ip',  name:'Static IP',                 sub:'Liberty Business in a Box · Safety Connection', price:20.00, biab:true},
+  // 2026-12-03 — Holiday promo: 2P 1 GB $54.99 includes Liberty Business Ongoing; this line takes its $20.00 off.
+  // Added and removed automatically by lbHolidaySync() (js/plans-soho.js); biab:true keeps it out of the pickers.
+  {id:'adj-hol', name:'Holiday promo adjustment', sub:'Liberty Business Ongoing · 2P 1 GB $54.99', price:-20.00, biab:true}
 );
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -260,7 +264,8 @@ const LB_I18N = {
   hw4:{sub:['Managed Security Service','Servicio de seguridad administrada']},
   hw5:{name:['Static IP (HW)','IP Estático (HW)'], sub:['Any HSD Plan','Cualquier plan HSD']},
   'bx-sim':{name:['SIM Card (Mobile backup)','SIM Card (respaldo móvil)']},
-  'bx-ip': {name:['Static IP','IP Estático']}
+  'bx-ip': {name:['Static IP','IP Estático']},
+  'adj-hol':{name:['Holiday promo adjustment','Ajuste promo navideña'], sub:['Liberty Business Ongoing · 2P 1 GB $54.99','Liberty Business Ongoing · 2P 1 GB $54.99']}
 };
 function lbLocalize(list){
   list.forEach(x=>{
